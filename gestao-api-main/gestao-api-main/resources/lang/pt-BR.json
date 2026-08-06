@@ -1,0 +1,6 @@
+{
+  "The :attribute must contain at least one letter.": "O campo :attribute deve conter pelo menos uma letra.",
+  "The :attribute must contain at least one uppercase and one lowercase letter.": "O campo :attribute deve conter pelo menos uma letra maiúscula e uma minúscula.",
+  "The :attribute must contain at least one number.": "O campo :attribute deve conter pelo menos um número.",
+  "The :attribute must contain at least one symbol.": "O campo :attribute deve conter pelo menos um caractere especial."
+}

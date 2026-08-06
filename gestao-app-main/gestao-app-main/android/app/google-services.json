@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "931326410358",
+    "project_id": "vitrineonline-87822",
+    "storage_bucket": "vitrineonline-87822.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:931326410358:android:5450c5f40db7fbf60be957",
+        "android_client_info": {
+          "package_name": "com.appuneb"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "931326410358-0l935o9bg98neftcn6av0b1ask3ujmcc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": ""
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "931326410358-0l935o9bg98neftcn6av0b1ask3ujmcc.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

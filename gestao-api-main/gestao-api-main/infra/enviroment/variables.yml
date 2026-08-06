@@ -1,0 +1,30 @@
+APP_ENV: ${sls:stage}
+
+APP_NAME: ${self:custom.secrets.env.APP_NAME}
+APP_KEY: ${self:custom.secrets.env.APP_KEY}
+APP_DEBUG: ${self:custom.secrets.env.APP_DEBUG}
+APP_URL: ${self:custom.secrets.env.APP_URL}
+
+LOG_CHANNEL: ${self:custom.secrets.env.LOG_CHANNEL}
+LOG_LEVEL: ${self:custom.secrets.env.LOG_LEVEL}
+
+DB_CONNECTION: ${self:custom.secrets.env.DB_CONNECTION}
+DB_HOST: ${self:custom.secrets.env.DB_HOST}
+DB_PORT: ${self:custom.secrets.env.DB_PORT}
+DB_DATABASE: ${self:custom.secrets.env.DB_DATABASE}
+DB_USERNAME: ${self:custom.secrets.env.DB_USERNAME}
+DB_PASSWORD: ${self:custom.secrets.env.DB_PASSWORD}
+QUEUE_CONNECTION: ${self:custom.secrets.env.QUEUE_CONNECTION}
+FIREBASE_TOKEN: ${self:custom.secrets.env.FIREBASE_TOKEN}
+
+MAIL_HOST: ${self:custom.secrets.env.MAIL_HOST}
+MAIL_PORT: ${self:custom.secrets.env.MAIL_PORT}
+MAIL_USERNAME: ${self:custom.secrets.env.MAIL_USERNAME}
+MAIL_PASSWORD: ${self:custom.secrets.env.MAIL_PASSWORD}
+MAIL_ENCRYPTION: ${self:custom.secrets.env.MAIL_ENCRYPTION}
+MAIL_MAILER: ${self:custom.secrets.env.MAIL_MAILER}
+MAIL_FROM_ADDRESS: ${self:custom.secrets.env.MAIL_FROM_ADDRESS}
+MAIL_FROM_NAME: ${self:custom.secrets.env.MAIL_FROM_NAME}
+
+FILESYSTEM_DISK: s3
+AWS_USE_PATH_STYLE_ENDPOINT: false

@@ -1,0 +1,28 @@
+version: 0.2
+run-as: root
+
+phases:
+  install:
+    runtime-versions:
+      php: 8.x
+    commands:
+      - n 16
+      - npm install --location=global yarn
+      - npm install --location=global serverless
+  pre_build:
+    commands:
+      - aws secretsmanager get-secret-value --secret-id vitrine-virtual-secrets --region us-east-1 --output json | jq -r '.SecretString' | jq -r 'to_entries | map("\(.key)=\"\(.value | tostring)\"")[]' > .env
+      - composer install --ignore-platform-reqs
+      - yarn install --prune
+
+  build:
+    commands:
+      - serverless package --stage production --region us-east-1
+
+  post_build:
+    commands:
+      - serverless deploy --stage production --region us-east-1
+      - serverless bref:cli --function="cli" --region us-east-1 --stage=production --args="migrate --force"
+      - serverless bref:cli --function="cli" --region us-east-1 --stage=production --args="db:seed --force"
+      - serverless bref:cli --function="cli" --region us-east-1 --stage=production --args="config:cache"
+

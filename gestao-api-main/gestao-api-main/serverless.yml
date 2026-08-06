@@ -1,0 +1,55 @@
+service: vitrine
+
+custom:
+    secrets:
+        env: "${ssm:/aws/reference/secretsmanager/vitrine-virtual-secrets}"
+
+provider:
+    name: aws
+    region: us-east-1
+    # Environment variables
+    environment: ${file(infra/enviroment/variables.yml)}
+    iamRoleStatements:
+        - Effect: Allow
+          Action: secretsmanager:*
+          Resource: "*"
+        - Effect: Allow
+          Action: s3:*
+          Resource: "*"
+        - Effect: Allow
+          Action: rds:*
+          Resource: "*"
+
+package:
+    # Files and directories to exclude from deployment
+    patterns:
+        - '!node_modules/**'
+        - '!public/storage'
+        - '!resources/assets/**'
+        - '!storage/**'
+        - '!tests/**'
+        - "!.git/**"
+
+functions:
+
+    api:
+        handler: public/index.php
+        runtime: php-81-fpm
+        timeout: 29 # in seconds (API Gateway has a timeout of 29 seconds)
+        events:
+            - httpApi: '*'
+        layers:
+            - ${bref-extra:gd-php-81}
+
+    cli:
+        timeout: 900
+        handler: artisan
+        runtime: php-81-console
+        layers:
+            - ${bref-extra:gd-php-81}
+
+plugins:
+    # We need to include the Bref plugin
+    - ./vendor/bref/bref
+    - ./vendor/bref/extra-php-extensions
+    - serverless-lift
