@@ -1,0 +1,14 @@
+# scripts/inject-firebase-key.ps1
+# Execute ANTES do ./gradlew bundleRelease
+
+# Lê a chave do arquivo .env
+$envContent = Get-Content .env | Where-Object { $_ -match "FIREBASE_API_KEY=" }
+$apiKey = $envContent -replace "FIREBASE_API_KEY=", ""
+
+# Substitui o placeholder no google-services.json
+$gsPath = "android/app/google-services.json"
+$gsContent = Get-Content $gsPath -Raw
+$gsContent = $gsContent -replace "PLACEHOLDER_SUBSTITUTED_AT_BUILD_TIME", $apiKey
+Set-Content $gsPath $gsContent
+
+Write-Host "✅ Firebase API Key injetada com sucesso."
