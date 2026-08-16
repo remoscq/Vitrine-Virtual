@@ -1,6 +1,7 @@
 import axios from 'axios'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import messaging from '@react-native-firebase/messaging'
+import messaging from '@react-native-firebase/messaging
+import { API_URL_DEV, API_URL_PROD } from '@env'
 
 import {
   Cache,
@@ -39,12 +40,15 @@ const http = axios.create({
   adapter: enhacedAdapter
 })
 
+// URL definida via variável de ambiente (.env)
+// eslint-disable-next-line no-undef
+const BASE_URL = __DEV__
+  ? API_URL_DEV
+  : API_URL_PROD
+
 const api = axios.create({
   adapter: enhacedAdapter,
-  // eslint-disable-next-line no-undef
-  baseURL: __DEV__
-    ? 'https://6f8f-2804-7d74-ad-2b00-dc45-68c7-8085-fb2f.ngrok-free.app/api'
-    : 'https://256ipy9dy6.execute-api.us-east-1.amazonaws.com/api'
+  baseURL: BASE_URL
 })
 
 const authorizationMiddleware = async (request) => {
