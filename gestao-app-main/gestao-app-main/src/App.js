@@ -9,6 +9,7 @@ import Toast from './components/Toast'
 import ToastProvider from 'react-native-toast-message'
 import messaging from '@react-native-firebase/messaging'
 import { AlertProvider } from './hooks/alert'
+import { testFCMToken } from './src/utils/testFCM'
 
 async function requestUserPermission () {
   const authStatus = await messaging().requestPermission()
@@ -25,6 +26,7 @@ const App = () => {
   React.useEffect(() => {
     const unsubscribe = messaging().onMessage(async (remoteMessage) => { console.log(remoteMessage) })
     requestUserPermission()
+    testFCMToken()
     return unsubscribe
   }, [])
 
