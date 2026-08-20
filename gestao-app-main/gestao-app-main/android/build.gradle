@@ -4,9 +4,9 @@ buildscript {
     ext {
         buildToolsVersion = "35.0.0"
         minSdkVersion = 24
-        compileSdkVersion = 35
+        compileSdkVersion = 36
         targetSdkVersion = 35
-        kotlinVersion = "1.9.20"
+        kotlinVersion = "1.9.24"
 
         if (System.properties['os.arch'] == "aarch64") {
             // For M1 Users we need to use the NDK 24 which added support for aarch64
@@ -21,14 +21,17 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath("com.android.tools.build:gradle:8.3.2")
-        classpath("com.facebook.react:react-native-gradle-plugin")
-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion")
         classpath("de.undercouch:gradle-download-task:5.0.1")
         classpath 'com.google.gms:google-services:4.4.2' // or the latest version available
         // NOTE: Do not place your application dependencies here; they belong
         // in the individual module build.gradle files
     }
+}
+
+plugins {
+    id("com.android.application") version "8.8.0" apply false
+    id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+    id("com.facebook.react") apply false
 }
 
 allprojects {
@@ -41,14 +44,36 @@ allprojects {
             // Android JSC is installed from npm
             url("$rootDir/../node_modules/jsc-android/dist")
         }
-        mavenCentral {
-            // We don't want to fetch react-native from Maven Central as there are
-            // older versions over there.
-            content {
-                excludeGroup "com.facebook.react"
-            }
-        }
+        mavenCentral()
         google()
         maven { url 'https://www.jitpack.io' }
     }
+    
+    // Fix for older React Native libraries that use compileSdkVersion instead of compileSdk (removed in AGP 8.8)
+    afterEvaluate { project ->
+        if (project.plugins.hasPlugin('com.android.library') || project.plugins.hasPlugin('com.android.application')) {
+            project.android {
+                compileSdk rootProject.ext.compileSdkVersion
+                // Ensure namespace exists by reading AndroidManifest
+                if (namespace == null) {
+                    def manifestFile = project.file("src/main/AndroidManifest.xml")
+                    if (manifestFile.exists()) {
+                        def manifestText = manifestFile.text
+                        def matcher = manifestText =~ /package\s*=\s*['"]([^'"]+)['"]/
+                        if (matcher.find()) {
+                            namespace = matcher.group(1)
+                        }
+                    }
+                    if (namespace == null || namespace.isEmpty()) {
+                        namespace = project.group?.toString() ?: "com.unknown.pkg"
+                    }
+                }
+            }
+            // Fix kotlin-android duplicate plugin bug
+            project.plugins.withId('kotlin-android') {
+                // do nothing, just hook it so we can intercept if needed
+            }
+        }
+    }
 }
+
