@@ -60,7 +60,7 @@
     "react-native-toast-message": "1.6.0",
     "react-native-vector-icons": "^10.3.0",
     "react-native-webview": "^14.0.1",
-    "react-native-worklets": "^0.11.4",
+    "react-native-worklets": "0.12.1",
     "react-native-youtube-iframe": "^2.2.2",
     "react-proptypes": "^1.0.0",
     "styled-components": "^5.0.0",
