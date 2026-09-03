@@ -1,0 +1,4 @@
+
+# Cache/relatórios de build do Gradle (nunca devem ser versionados)
+**/.gradle/
+**/build/reports/
