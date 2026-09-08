@@ -1,7 +1,7 @@
 {
   "dependencies": {
-    "@react-native-firebase/app": "^20.5.0",
-    "@react-native-firebase/messaging": "^20.5.0",
+    "@react-native-firebase/app": "^26.3.0",
+    "@react-native-firebase/messaging": "^26.3.0",
     "react-native-dotenv": "^4.1.1"
   }
 }
