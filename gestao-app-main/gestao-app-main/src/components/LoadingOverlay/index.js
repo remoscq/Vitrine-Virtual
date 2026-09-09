@@ -2,7 +2,7 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import Theme from '../../constants/Themes'
 
-import { Block } from 'galio-framework'
+import { Block } from '../UI'
 import { If } from '../Conditional'
 import { StyleSheet, ActivityIndicator } from 'react-native'
 import { transparentize } from 'polished'

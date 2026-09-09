@@ -3,7 +3,7 @@ import BackButton from '@/components/BackButton'
 import Theme from '@/constants/Themes'
 
 import { StyleSheet, Platform, TouchableOpacity } from 'react-native'
-import { Block, Text } from 'galio-framework'
+import { Block, Text } from '../UI'
 import Render from '../Conditional/Render'
 import PhosporIcon from '../PhosphorIcon'
 import { spacing } from '../../utils/styling'

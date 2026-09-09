@@ -1,5 +1,5 @@
 import styled from 'styled-components/native'
-import { Block } from 'galio-framework'
+import { Block } from '../../UI'
 import Theme from '../../../constants/Themes'
 
 export const SelectContainer = styled(Block)`

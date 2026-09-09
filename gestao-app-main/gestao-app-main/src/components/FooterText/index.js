@@ -1,5 +1,5 @@
 import React from 'react';
-import { Block } from 'galio-framework';
+import { Block } from '../UI';
 import { StyleSheet, Text } from 'react-native';
 
 // import { Container } from './styles';

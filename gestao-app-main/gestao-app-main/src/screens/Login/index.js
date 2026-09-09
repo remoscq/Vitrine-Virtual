@@ -1,7 +1,7 @@
 import React from 'react'
 
 import { Formik } from 'formik'
-import { Block } from 'galio-framework'
+import { Block } from '../../components/UI'
 import { Image, KeyboardAvoidingView, Platform, ScrollView, Text, TouchableOpacity } from 'react-native'
 import Input from '../../components/Form/Input'
 import { useAuth } from '../../hooks/auth'

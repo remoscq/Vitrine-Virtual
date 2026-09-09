@@ -1,4 +1,4 @@
-import { Block, Text } from 'galio-framework'
+import { Block, Text } from '../../components/UI'
 
 import React from 'react'
 import { ScrollView, StyleSheet, Image, Linking, TouchableOpacity, Alert } from 'react-native'

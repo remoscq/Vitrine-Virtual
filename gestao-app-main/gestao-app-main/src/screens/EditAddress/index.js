@@ -1,7 +1,7 @@
 import Styles from '../ProductService/ProductServiceForm/styles'
 import { Formik } from 'formik'
 import { ScrollView } from 'react-native'
-import { Block } from 'galio-framework'
+import { Block } from '../../components/UI'
 import React, { useState } from 'react'
 import * as Yup from 'yup'
 import { api } from '../../services/api'

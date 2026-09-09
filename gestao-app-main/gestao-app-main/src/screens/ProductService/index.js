@@ -1,4 +1,4 @@
-import { Block } from 'galio-framework'
+import { Block } from '../../components/UI'
 import React from 'react'
 import { ScrollView, Modal, TouchableOpacity } from 'react-native'
 import { Else, If } from '../../components/Conditional'

@@ -3,7 +3,7 @@ import styled from 'styled-components/native/dist/styled-components.native.esm'
 import Theme from '../../../constants/Themes'
 
 import { TouchableOpacity } from 'react-native'
-import { Text } from 'galio-framework'
+import { Text } from '../../UI'
 
 export const SimpleButton = styled(TouchableOpacity)`
   

@@ -2,7 +2,7 @@ import React from 'react'
 import Theme from '../../../constants/Themes'
 import Picker from 'react-native-picker-select'
 
-import { Block } from 'galio-framework'
+import { Block } from '../../UI'
 import { Platform } from 'react-native'
 import { SelectContainer } from './styles'
 import { Error, Label } from '../styles'

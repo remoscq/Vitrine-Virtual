@@ -1,7 +1,7 @@
 import React from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native'
 import { Formik } from 'formik'
-import { Block } from 'galio-framework'
+import { Block } from '../../components/UI'
 import Input from '../../components/Form/Input'
 import { api } from '../../services/api'
 import Select from '../../components/Form/Select'

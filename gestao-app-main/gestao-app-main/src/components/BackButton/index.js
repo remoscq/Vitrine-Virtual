@@ -1,7 +1,7 @@
 import React from 'react'
 import PhosphorIcon from '../PhosphorIcon'
 import { TouchableOpacity } from 'react-native'
-import { Block } from 'galio-framework'
+import { Block } from '../UI'
 import { useNavigation } from '@react-navigation/native'
 import Themes from '../../constants/Themes'
 

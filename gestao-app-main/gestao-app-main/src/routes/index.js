@@ -1,7 +1,7 @@
 import React from 'react'
 
 import AuthRoutes from './auth.routes'
-import { Block } from 'galio-framework'
+import { Block } from '../components/UI'
 import { ActivityIndicator, Platform } from 'react-native'
 import { useAuth } from '../hooks/auth'
 import AdminRoutes from './admin.routes'

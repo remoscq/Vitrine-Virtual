@@ -1,4 +1,4 @@
-import { Text } from 'galio-framework'
+import { Text } from '../UI'
 import React, { useState } from 'react'
 import { TouchableOpacity, View, TextInput } from 'react-native'
 import Styles from './styles'

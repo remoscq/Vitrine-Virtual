@@ -1,5 +1,5 @@
 import React from 'react'
-import { Block } from 'galio-framework'
+import { Block } from '../UI'
 import { Error, InputContainer, Label, SimpleTextInput } from './styles'
 import Theme from '../../constants/Themes'
 import { TouchableOpacity, TouchableWithoutFeedback } from 'react-native'

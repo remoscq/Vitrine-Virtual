@@ -1,7 +1,7 @@
 import { FlatList, TouchableOpacity, View } from 'react-native'
 import Styles from '../ConfigModal/styles'
 import { ArrowCounterClockwise, CaretLeft, Prohibit } from 'phosphor-react-native'
-import { Text } from 'galio-framework'
+import { Text } from '../UI'
 import LoadingOverlay from '../LoadingOverlay'
 import React, { useEffect, useState } from 'react'
 import { api } from '../../services/api'

@@ -1,6 +1,6 @@
 import React from 'react'
 import Style from './styles'
-import { Block, Text } from 'galio-framework'
+import { Block, Text } from '../UI'
 import {
   Image,
   ScrollView,

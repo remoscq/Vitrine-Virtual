@@ -1,7 +1,7 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 
-import { Block, Text } from 'galio-framework'
+import { Block, Text } from '../UI'
 import { StyleSheet, TouchableOpacity, Image } from 'react-native'
 import { IconContainer } from './styles'
 import { centsToBRL } from '../../utils/TextMask'

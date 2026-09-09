@@ -37,7 +37,6 @@
     "axios-extensions": "^4.0.0",
     "date-fns": "^2.29.3",
     "formik": "^2.2.9",
-    "galio-framework": "^0.8.0",
     "phosphor-react-native": "^1.1.2",
     "polished": "^4.2.2",
     "react": "^19.2.3",

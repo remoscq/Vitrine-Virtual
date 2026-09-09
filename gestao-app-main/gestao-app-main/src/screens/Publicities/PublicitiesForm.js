@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { ScrollView, TextInput } from 'react-native'
-import { Block, Text } from 'galio-framework'
+import { Block, Text } from '../../components/UI'
 import Styles from '../ProductService/ProductServiceForm/styles'
 import { Formik } from 'formik'
 import * as Yup from 'yup'

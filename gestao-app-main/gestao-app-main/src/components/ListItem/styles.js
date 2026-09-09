@@ -1,5 +1,5 @@
 import styled from 'styled-components'
-import { Block } from 'galio-framework'
+import { Block } from '../UI'
 
 export const IconContainer = styled(Block)`
   margin-right: 12px;

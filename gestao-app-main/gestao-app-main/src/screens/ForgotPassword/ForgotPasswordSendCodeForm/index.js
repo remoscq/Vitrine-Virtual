@@ -1,4 +1,4 @@
-import { Block } from 'galio-framework'
+import { Block } from '../../../components/UI'
 import { Text } from 'react-native'
 import { Formik } from 'formik'
 import Input from '../../../components/Form/Input'

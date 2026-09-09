@@ -4,7 +4,7 @@ import { useAuth } from '../../hooks/auth'
 
 import { Gear, PencilLine, Plus, Power, Storefront, User } from 'phosphor-react-native'
 import Styles from './styles'
-import { Block } from 'galio-framework'
+import { Block } from '../../components/UI'
 import Header from '../../components/Header'
 import Can from '../../components/Can'
 import { If } from '../../components/Conditional'
