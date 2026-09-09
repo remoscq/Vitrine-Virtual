@@ -57,7 +57,14 @@ const authorizationMiddleware = async (request) => {
     '@Uneb:user'
   ])
 
-  request.headers.common['X-Device-Token'] = await messaging().getToken()
+  try {
+    const fcmToken = await messaging().getToken()
+    if (fcmToken) {
+      request.headers.common['X-Device-Token'] = fcmToken
+    }
+  } catch (error) {
+    console.warn('Erro ao obter FCM token no interceptor:', error)
+  }
 
   if (token && user) {
     request.headers.common['Authorization'] = `Bearer ${token}`

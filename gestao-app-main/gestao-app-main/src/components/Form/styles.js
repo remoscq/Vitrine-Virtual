@@ -1,5 +1,5 @@
 import Theme from '../../constants/Themes'
-import styled from 'styled-components/native/dist/styled-components.native.esm'
+import styled from 'styled-components/native'
 import { Text } from 'react-native'
 
 export const InputContainer = styled.View`

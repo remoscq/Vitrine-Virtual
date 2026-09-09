@@ -2,3 +2,13 @@
 # Cache/relatórios de build do Gradle (nunca devem ser versionados)
 **/.gradle/
 **/build/reports/
+
+# Logs e scripts de debug local
+*.log
+*_log.txt
+log_*.txt
+build_log.txt
+build_output.txt
+bundle_status.txt
+crash_*.txt
+run_test*.sh

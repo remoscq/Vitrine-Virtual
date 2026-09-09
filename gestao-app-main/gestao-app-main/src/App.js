@@ -9,7 +9,7 @@ import Toast from './components/Toast'
 import ToastProvider from 'react-native-toast-message'
 import messaging from '@react-native-firebase/messaging'
 import { AlertProvider } from './hooks/alert'
-import { testFCMToken } from './src/utils/testFCM'
+import { testFCMToken } from './utils/testFCM'
 
 async function requestUserPermission () {
   const authStatus = await messaging().requestPermission()
@@ -24,10 +24,30 @@ async function requestUserPermission () {
 
 const App = () => {
   React.useEffect(() => {
-    const unsubscribe = messaging().onMessage(async (remoteMessage) => { console.log(remoteMessage) })
-    requestUserPermission()
-    testFCMToken()
-    return unsubscribe
+    let unsubscribe = () => {};
+    
+    try {
+      requestUserPermission();
+      
+      if (typeof messaging === 'function' && messaging().onMessage) {
+        unsubscribe = messaging().onMessage(async (remoteMessage) => { 
+          console.log('Mensagem FCM:', remoteMessage); 
+        });
+      }
+      
+      // Executa o teste do FCM de forma segura se a função existir
+      if (typeof testFCMToken === 'function') {
+        testFCMToken().catch(err => console.log('FCM Test Notice:', err));
+      }
+    } catch (e) {
+      console.log('FCM Init Warning:', e);
+    }
+
+    return () => {
+      if (typeof unsubscribe === 'function') {
+        unsubscribe();
+      }
+    };
   }, [])
 
   return (
