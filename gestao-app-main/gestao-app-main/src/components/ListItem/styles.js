@@ -1,4 +1,4 @@
-import styled from 'styled-components'
+import styled from 'styled-components/native'
 import { Block } from 'galio-framework'
 
 export const IconContainer = styled(Block)`

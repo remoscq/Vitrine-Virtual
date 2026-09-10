@@ -3,9 +3,11 @@ package com.appuneb;
 import android.app.Application;
 import com.facebook.react.PackageList;
 import com.facebook.react.ReactApplication;
+import com.facebook.react.ReactHost;
 import com.facebook.react.ReactNativeHost;
 import com.facebook.react.ReactPackage;
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint;
+import com.facebook.react.defaults.DefaultReactHost;
 import com.facebook.react.defaults.DefaultReactNativeHost;
 import com.facebook.soloader.SoLoader;
 import com.facebook.react.soloader.OpenSourceMergedSoMapping;
@@ -47,6 +49,16 @@ public class MainApplication extends Application implements ReactApplication {
   @Override
   public ReactNativeHost getReactNativeHost() {
     return mReactNativeHost;
+  }
+
+  // A MÁGICA ACONTECE AQUI: Passando a instância do Hermes para o Java respeitar o Kotlin
+  @Override
+  public ReactHost getReactHost() {
+    return DefaultReactHost.getDefaultReactHost(
+        this.getApplicationContext(), 
+        mReactNativeHost, 
+        new com.facebook.react.runtime.hermes.HermesInstance()
+    );
   }
 
   @Override

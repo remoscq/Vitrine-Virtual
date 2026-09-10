@@ -1,5 +1,5 @@
 
-import styled from 'styled-components/native/dist/styled-components.native.esm'
+import styled from 'styled-components/native'
 import Theme from '../../../constants/Themes'
 
 import { TouchableOpacity } from 'react-native'

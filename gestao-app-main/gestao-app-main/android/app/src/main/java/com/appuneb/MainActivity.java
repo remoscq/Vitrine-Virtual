@@ -19,4 +19,12 @@ public class MainActivity extends ReactActivity {
         getMainComponentName(),
         DefaultNewArchitectureEntryPoint.getFabricEnabled());
   }
+
+  @Override
+  public void setContentView(android.view.View view) {
+      if (view == null) {
+          return;
+      }
+      super.setContentView(view);
+  }
 }

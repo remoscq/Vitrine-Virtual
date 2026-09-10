@@ -1,6 +1,6 @@
 import React from 'react'
 import { Block } from 'galio-framework'
-import { Error, InputContainer, Label, SimpleTextInput } from './styles'
+import * as FormStyles from './styles'
 import Theme from '../../constants/Themes'
 import { TouchableOpacity, TouchableWithoutFeedback } from 'react-native'
 import PhosphorIcon from '../PhosphorIcon'
@@ -42,10 +42,10 @@ const Input = React.forwardRef(
     return (
             <>
                 <TouchableWithoutFeedback onPress={focusInput}>
-                    <InputContainer
+                    <FormStyles.InputContainer
                         editable={props.editable}
                         style={{ width: width || Theme.CONTAINER.CONTENT_WIDTH, ...style }}>
-                        {label && <Label>{label}</Label>}
+                        {label && <FormStyles.Label>{label}</FormStyles.Label>}
 
                         <Block row center flex>
                             {Icon && (
@@ -56,9 +56,9 @@ const Input = React.forwardRef(
                                 />
                             )}
 
-                                <SimpleTextInput
+                                <FormStyles.SimpleTextInput
                                     ref={ref}
-                                    style={{ ...styles.input, ...inputStyles }}
+                                    style={{ ...localStyles.input, ...inputStyles }}
                                     caretHidden={false}
                                     secureTextEntry={secureTextEntry ? !passwordVisible : false}
                                     autoCapitalize={secureTextEntry ? 'none' : 'sentences'}
@@ -86,19 +86,19 @@ const Input = React.forwardRef(
                                 </TouchableOpacity>
                             )}
                         </Block>
-                    </InputContainer>
+                    </FormStyles.InputContainer>
                 </TouchableWithoutFeedback>
               {showError &&
-                <Error size={14} color={info ? Theme.COLORS.GRAY : Theme.COLORS.ERROR}>
+                <FormStyles.Error size={14} color={info ? Theme.COLORS.GRAY : Theme.COLORS.ERROR}>
                   {errors && touched ? 'ⓘ ' + errors : ' '}
-                </Error>
+                </FormStyles.Error>
               }
             </>
     )
   }
 )
 
-const styles = {
+const localStyles = {
   input: {
     flex: 1,
     alignSelf: 'center',
