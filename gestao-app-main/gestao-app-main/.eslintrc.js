@@ -18,9 +18,12 @@ module.exports = {
     ecmaVersion: 2021,
     sourceType: 'module'
   },
-  plugins: ['unused-imports', 'react'],
+  plugins: ['unused-imports', 'react', '@react-native'],
   rules: {
     camelcase: 'off',
+    // Strict API (RN 0.87+): impede deep imports de react-native/Libraries/...
+    // Habilitar autofix com: npx eslint . --fix
+    '@react-native/no-deep-imports': 'error',
     eqeqeq: 'warn',
     'react/prop-types': 'warn',
     'dot-notation': 'off',
