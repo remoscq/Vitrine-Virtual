@@ -58,11 +58,19 @@ Pré-requisitos: Docker com o plugin Compose. O `docker-compose.yml` sobe três 
    docker compose exec app php artisan db:seed --class=UserSeeder
    docker compose exec app php artisan db:seed --class=CategoriesSeeder
    docker compose exec app php artisan db:seed --class=SettingsSeeder
-   docker compose exec app php artisan db:seed --class=CitiesSeeder
    ```
 
-   - `app:refresh` recria o banco, as roles e permissões, os estados, a empresa demo e as credenciais do Passport.
-   - `CitiesSeeder` baixa os municípios da API do IBGE e precisa de internet.
+   `app:refresh` recria o banco, as roles e permissões, os estados e municípios, a empresa demo e as credenciais do Passport. Não precisa de internet.
+
+### Estados e municípios
+
+Os dados vêm do IBGE e ficam versionados em `database/data/states.json` e `database/data/cities.json`. Os IDs são os códigos do IBGE (ex.: Bahia = `29`, Salvador = `2927408`). São carregados pelo `StatesSeeder` e pelo `CitiesSeeder`, nessa ordem, antes do `DemoSeeder`.
+
+Para atualizar os arquivos com os dados atuais do IBGE (precisa de internet):
+
+```bash
+docker compose exec app php artisan app:sync-locations
+```
 
 ### Usuários de teste
 
@@ -85,14 +93,6 @@ No emulador Android, o app acessa a API local em `http://10.0.2.2:8000/api`.
 
 ### Problemas conhecidos no ambiente local
 
-- **`CitiesSeeder` falha com `Duplicate entry`.** O `DemoSeeder` cria um endereço de exemplo com estados falsos de UF aleatória, e quando a UF coincide com uma real o IBGE devolve cidades repetidas. Remova os estados falsos e rode o seeder de novo:
-
-  ```bash
-  docker compose exec app php artisan tinker --execute='$ids = DB::table("states")->where("id",">",53)->pluck("id"); DB::table("addresses")->whereIn("state_id",$ids)->delete(); DB::table("cities")->whereIn("state_id",$ids)->delete(); DB::table("states")->whereIn("id",$ids)->delete();'
-  docker compose exec app php artisan db:seed --class=CitiesSeeder
-  ```
-
-- **O Amazonas não existe no banco.** O estado não está na lista do `DemoSeeder`.
 - **Imagens vão para o Firebase Storage real.** Criar produto ou publicidade com imagem grava no bucket `appuneb.appspot.com`, mesmo localmente.
 - **Push notifications não funcionam.** A API usa o endpoint legado do FCM, desligado pelo Google em 2024.
 
@@ -114,8 +114,6 @@ O `Dockerfile` e o `docker-compose.yml` servem apenas para desenvolvimento local
 ## Endpoints
 
 Base URL local: `http://localhost:8000/api`. Rotas protegidas exigem os headers `Authorization: Bearer <access_token>` e `Accept: application/json`.
-
-Referência completa (corpos de requisição, formato de resposta, filtros de listagem, permissões por papel e problemas conhecidos): [`docs/api-endpoints.md`](../../docs/api-endpoints.md).
 
 Na coluna **Acesso**: `público` = sem token, `logado` = qualquer usuário autenticado; os demais valores são a permissão exigida e, entre parênteses, os papéis que a têm hoje.
 
@@ -180,7 +178,7 @@ Na coluna **Acesso**: `público` = sem token, `logado` = qualquer usuário auten
 
 ### Rotas sem uso efetivo
 
-Estas rotas existem, mas nenhum papel tem a permissão necessária ou o código está quebrado. Detalhes em [`docs/api-endpoints.md`](../../docs/api-endpoints.md#rotas-sem-uso-efetivo).
+Estas rotas existem, mas nenhum papel tem a permissão necessária ou o código está quebrado.
 
 - `/clients/*` e `/vendas/*`: retornam `403`, inclusive para o ADMIN.
 - `*/create` e `*/{id}/edit`: gerados pelo `Route::resource` sem método no controller; retornam `500`.

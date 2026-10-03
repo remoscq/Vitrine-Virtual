@@ -22,11 +22,10 @@ class CityFactory extends Factory
      */
     public function definition ()
     {
-
-        $state = State::factory()->create();
         return [
             'name'     => $this->faker->city,
-            'state_id' => $state->id,
+            // Factory lazy: só cria um estado se state_id não for informado
+            'state_id' => State::factory(),
         ];
     }
 }

@@ -3,30 +3,22 @@
 namespace Database\Seeders;
 
 use App\Models\City;
-use App\Models\State;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 
 class CitiesSeeder extends Seeder
 {
+    /**
+     * Popula os municípios a partir de database/data/cities.json (dados do IBGE).
+     * Depende do StatesSeeder. Para atualizar o arquivo: php artisan app:sync-locations
+     *
+     * @return void
+     */
     public function run()
     {
-        $states = State::all();
+        $cities = json_decode(file_get_contents(database_path('data/cities.json')), true);
 
-
-            $states->each(function($state) {
-                DB::transaction(function () use ($state) {
-                    $cities = Http::get("http://servicodados.ibge.gov.br/api/v1/localidades/estados/$state->uf/municipios");
-                    Log::info("Populating ibge for cities in the state of $state->uf");
-                    $cities->collect()->each(
-                        function ($city) use ($state) {
-                            City::updateOrCreate(['name' => $city['nome'], 'state_id' => $state->id], ['id' => $city['id']]);
-                            Log::info("City updated:", ['id' => $city['id'], 'city' => $city['nome'], 'state' => $state->uf]);
-                        }
-                    );
-                });
-            });
+        foreach (array_chunk($cities, 1000) as $chunk) {
+            City::upsert($chunk, ['id'], ['name', 'state_id']);
+        }
     }
 }

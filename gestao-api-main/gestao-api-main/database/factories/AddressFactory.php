@@ -29,13 +29,19 @@ class AddressFactory extends Factory
         $this->faker->addProvider(new Person($this->faker));
         $this->faker->addProvider(new Company($this->faker));
 
+        // Reaproveita estado/cidade reais quando existem, para não criar estados
+        // falsos que duplicam UFs e quebram o CitiesSeeder
+        $state = State::inRandomOrder()->first() ?? State::factory()->create();
+        $city  = City::where('state_id', $state->id)->inRandomOrder()->first()
+            ?? City::factory()->create(['state_id' => $state->id]);
+
         return [
             'zip_code'     => Helpers::sanitizeString($this->faker->postcode),
             'street'       => $this->faker->streetName,
             'house_number' => rand(1, 2000),
             'neighborhood' => $this->faker->name,
-            'state_id'     => State::factory()->create(),
-            'city_id'      => City::factory()->create()
+            'state_id'     => $state->id,
+            'city_id'      => $city->id
         ];
     }
 }

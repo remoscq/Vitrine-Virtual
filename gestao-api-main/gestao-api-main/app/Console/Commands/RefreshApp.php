@@ -19,7 +19,7 @@ class RefreshApp extends Command
      *
      * @var string
      */
-    protected $description = 'Re-run migrations, seeds and demo seeds, and passport:install. WARNING: use ONLY in DEV';
+    protected $description = 'Re-run migrations, seeds, states/cities, demo seeds and passport:install. WARNING: use ONLY in DEV';
 
     /**
      * Create a new command instance.
@@ -43,6 +43,8 @@ class RefreshApp extends Command
 
         Artisan::call('migrate:fresh', [], $output);
         Artisan::call('db:seed', [], $output);
+        Artisan::call('db:seed', ['--class' => 'StatesSeeder'], $output);
+        Artisan::call('db:seed', ['--class' => 'CitiesSeeder'], $output);
         Artisan::call('db:seed', ['--class' => 'DemoSeeder', '-v' => 'vvv'], $output);
         Artisan::call('passport:install', [], $output);
 
