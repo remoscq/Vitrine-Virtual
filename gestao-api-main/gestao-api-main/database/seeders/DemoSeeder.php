@@ -39,5 +39,7 @@ class DemoSeeder extends Seeder
             $company->user->update(["document" => $company->document]);
 
         });
+
+        $this->call(ProductsServicesSeeder::class);
     }
 }
