@@ -7,15 +7,20 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { NavigationContainer } from '@react-navigation/native'
 import Toast from './components/Toast'
 import ToastProvider from 'react-native-toast-message'
-import messaging from '@react-native-firebase/messaging'
+import {
+  AuthorizationStatus,
+  getMessaging,
+  onMessage,
+  requestPermission
+} from '@react-native-firebase/messaging'
 import { AlertProvider } from './hooks/alert'
 import { testFCMToken } from './utils/testFCM'
 
 async function requestUserPermission () {
-  const authStatus = await messaging().requestPermission()
+  const authStatus = await requestPermission(getMessaging())
   const enabled =
-    authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-    authStatus === messaging.AuthorizationStatus.PROVISIONAL
+    authStatus === AuthorizationStatus.AUTHORIZED ||
+    authStatus === AuthorizationStatus.PROVISIONAL
 
   if (enabled) {
     console.info('Authorization status:', authStatus)
@@ -29,11 +34,9 @@ const App = () => {
     try {
       requestUserPermission();
       
-      if (typeof messaging === 'function' && messaging().onMessage) {
-        unsubscribe = messaging().onMessage(async (remoteMessage) => { 
-          console.log('Mensagem FCM:', remoteMessage); 
-        });
-      }
+      unsubscribe = onMessage(getMessaging(), async (remoteMessage) => {
+        console.log('Mensagem FCM:', remoteMessage);
+      });
       
       // Executa o teste do FCM de forma segura se a função existir
       if (typeof testFCMToken === 'function') {
