@@ -7,10 +7,10 @@ import { ActivityIndicator, Platform } from 'react-native'
 
 const Button = ({
   children,
-  width,
-  loading,
-  disabled,
-  style,
+  width = Theme.CONTAINER.CONTENT_WIDTH,
+  loading = false,
+  disabled = false,
+  style = {},
   iconRight: IconRight,
   ...props
 }) => {
@@ -44,11 +44,5 @@ Button.propTypes = {
   iconRight: PropTypes.any
 }
 
-Button.defaultProps = {
-  width: Theme.CONTAINER.CONTENT_WIDTH,
-  loading: false,
-  disabled: false,
-  style: {}
-}
 
 export default Button
