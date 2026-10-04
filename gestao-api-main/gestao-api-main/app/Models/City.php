@@ -9,7 +9,12 @@ class City extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'state_id'];
+    protected $fillable = ['name', 'state_id', 'latitude', 'longitude'];
+
+    protected $casts = [
+        'latitude'  => 'float',
+        'longitude' => 'float',
+    ];
 
     public function state()
     {

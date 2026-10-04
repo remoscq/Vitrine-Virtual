@@ -60,7 +60,7 @@ Pré-requisitos: Docker com o plugin Compose. O `docker-compose.yml` sobe três 
    docker compose exec app php artisan db:seed --class=SettingsSeeder
    ```
 
-   `app:refresh` recria o banco, as roles e permissões, os estados e municípios, a empresa demo e as credenciais do Passport. Não precisa de internet.
+   `app:refresh` recria o banco, as roles e permissões, os estados e municípios, a empresa demo, os comerciantes de teste de Guanambi e as credenciais do Passport. Não precisa de internet.
 
 ### Estados e municípios
 
@@ -71,6 +71,26 @@ Para atualizar os arquivos com os dados atuais do IBGE (precisa de internet):
 ```bash
 docker compose exec app php artisan app:sync-locations
 ```
+
+As cidades também têm `latitude` e `longitude` da sede municipal, usadas por `GET /cities/nearest`. A API de localidades do IBGE não fornece coordenadas; elas vêm do dataset [kelvins/municipios-brasileiros](https://github.com/kelvins/municipios-brasileiros) (licença MIT, mesmos códigos IBGE), baixado pelo mesmo `app:sync-locations` e versionado no `cities.json`. Se o download falhar, o comando mantém as coordenadas que já estão no arquivo.
+
+Para carregar as coordenadas num banco que já existe (produção, por exemplo), sem recriar nada:
+
+```bash
+php artisan db:seed --class=CitiesSeeder
+```
+
+### Comerciantes de teste (Guanambi)
+
+O `GuanambiTestMerchantsSeeder` cria 25 comerciantes fictícios de setores variados em Guanambi (BA, código IBGE `2911709`), para testar a vitrine pública. Roda no `app:refresh`, ou sozinho num banco que já existe (rodar de novo não duplica):
+
+```bash
+docker compose exec app php artisan db:seed --class=GuanambiTestMerchantsSeeder
+```
+
+Tudo é marcado como teste: nomes começam com `[TESTE]`, e-mails `teste+guanambi-NN@vitrine.test`, celulares `77 9 0000-00NN` (inexistentes: o link do WhatsApp não chega a ninguém), Instagram só com prefixo `teste.vitrine.` e endereço na "Rua de Teste". Os usuários têm a senha `123123123`. O seeder recusa rodar com `APP_ENV=production`.
+
+Para remover: `app:refresh` (recria o banco inteiro).
 
 ### Usuários de teste
 
@@ -136,6 +156,8 @@ Na coluna **Acesso**: `público` = sem token, `logado` = qualquer usuário auten
 | POST | `/cliente/cadastro` | público | Cadastra cliente e usuário `CUSTOMER` |
 | GET | `/states` | público | Lista estados |
 | GET | `/cities` | público | Lista cidades (filtro: `where[]=state_id,<id>`) |
+| GET | `/cities/nearest?latitude=&longitude=` | público | Cidade com a sede municipal mais próxima (404 se nenhuma a até ~330 km) |
+| GET | `/public/companies?city_id=<ibge>&page=` | público | Empresas ativas da cidade, 24 por página, só com `id`, `name`, `neighborhood`, `instagram` e `whatsapp` |
 | GET | `/settings` | público | Configurações do app (chave/valor) |
 
 ### Produtos e serviços
@@ -175,6 +197,18 @@ Na coluna **Acesso**: `público` = sem token, `logado` = qualquer usuário auten
 | PUT/PATCH | `/addresses/{id}` | `addresses:edit` (COMPANY, CUSTOMER) | Atualiza |
 | GET | `/addresses/{id}/audits` | `addresses:audits` (CUSTOMER) | Histórico de alterações |
 | GET · POST · PUT/PATCH · DELETE | `/comments[/{id}]` | `comments:*` (COMPANY, CUSTOMER) | CRUD de comentários |
+
+### Vitrine pública (rotas sem login)
+
+`/cities/nearest` e `/public/companies` existem para a vitrine web pública. `/public/companies` é uma rota própria, e não `/companies` aberta, de propósito: `/companies` devolve o modelo inteiro (documento, e-mail, `user_id`) e aceita filtros arbitrários na query string (`where[]`, `like[]`, `search[]`). Os campos públicos ficam em `app/Http/Resources/PublicCompanyResource.php`; campo novo ali entra à mão.
+
+**Throttle por IP e a vitrine web.** O limite `throttle:api` conta rotas sem login por IP. A vitrine web chama a API a partir do próprio servidor e repassa o IP do visitante em `X-Forwarded-For`, mas a API só usa esse header se confiar no servidor da vitrine:
+
+```
+TRUSTED_PROXIES=<IP do servidor da vitrine web>
+```
+
+Sem isso, todos os visitantes da web dividem o mesmo limite de 60/min. Nunca use `*`: qualquer um forjaria o próprio IP. Ver `config/trustedproxy.php`.
 
 ### Rotas sem uso efetivo
 

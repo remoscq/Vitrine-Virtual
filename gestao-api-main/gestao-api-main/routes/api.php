@@ -23,6 +23,8 @@ Route::group(['namespace' => 'App\Http\Controllers\Api'], function (){
     Route::post('empresa/cadastro', 'CompanyController@store');
     Route::get('states', 'CitiesStatesController@index_states');
     Route::get('cities', 'CitiesStatesController@index_cities');
+    Route::get('cities/nearest', 'CitiesStatesController@nearest_city');
+    Route::get('public/companies', 'PublicCompanyController@index');
     Route::get('settings', 'SettingsController@index');
 });
 

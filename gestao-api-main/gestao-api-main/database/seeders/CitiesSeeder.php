@@ -18,7 +18,7 @@ class CitiesSeeder extends Seeder
         $cities = json_decode(file_get_contents(database_path('data/cities.json')), true);
 
         foreach (array_chunk($cities, 1000) as $chunk) {
-            City::upsert($chunk, ['id'], ['name', 'state_id']);
+            City::upsert($chunk, ['id'], ['name', 'state_id', 'latitude', 'longitude']);
         }
     }
 }

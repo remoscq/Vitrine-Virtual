@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\CitiesStatesService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class CitiesStatesController extends Controller
 {
@@ -26,6 +27,28 @@ class CitiesStatesController extends Controller
     public function index_cities(Request $request)
     {
         return $this->service->index_cities($request);
+    }
+
+    /**
+     * Cidade cuja sede municipal é a mais próxima das coordenadas informadas.
+     * Pública: usada pela vitrine web para sugerir a cidade do visitante.
+     *
+     * @param  Request  $request
+     * @return JsonResponse
+     */
+    public function nearest_city(Request $request)
+    {
+        try {
+            $city = $this->service->nearest_city($request);
+        } catch (ValidationException $v) {
+            return $this->error($v->errors(), 422);
+        }
+
+        if (!$city) {
+            return $this->error('Nenhuma cidade próxima dessas coordenadas', 404);
+        }
+
+        return response()->json($city);
     }
 
     /**
