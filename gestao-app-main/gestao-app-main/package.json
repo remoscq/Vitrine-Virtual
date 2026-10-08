@@ -22,7 +22,8 @@
     "android:build": "cd android && ./gradlew app:assembleRelease",
     "android:bundle": "cd android && ./gradlew bundleRelease",
     "android:rebuild": "yarn android:clear && yarn android:bundle && yarn android:build",
-    "android:clear": "rm -rf ~/.gradle/caches/ android/.gradle/ android/app/build android/build"
+    "android:clear": "rm -rf ~/.gradle/caches/ android/.gradle/ android/app/build android/build",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "1.17.11",
@@ -71,6 +72,8 @@
   },
   "devDependencies": {
     "@babel/core": "^7.12.9",
+    "@react-native/eslint-plugin": "^0.87.0",
+    "@react-native/typescript-config": "^0.87.0",
     "@babel/runtime": "^7.12.5",
     "@react-native-community/cli": "^20.2.0",
     "@react-native-community/eslint-config": "^2.0.0",
