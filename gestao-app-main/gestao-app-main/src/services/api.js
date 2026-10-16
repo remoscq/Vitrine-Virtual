@@ -1,6 +1,6 @@
 import axios from 'axios'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import messaging from '@react-native-firebase/messaging'
+import { getMessaging, getToken } from '@react-native-firebase/messaging'
 import { API_URL_DEV, API_URL_PROD } from '@env'
 
 import {
@@ -58,16 +58,16 @@ const authorizationMiddleware = async (request) => {
   ])
 
   try {
-    const fcmToken = await messaging().getToken()
+    const fcmToken = await getToken(getMessaging())
     if (fcmToken) {
-      request.headers.common['X-Device-Token'] = fcmToken
+      request.headers['X-Device-Token'] = fcmToken
     }
   } catch (error) {
     console.warn('Erro ao obter FCM token no interceptor:', error)
   }
 
   if (token && user) {
-    request.headers.common['Authorization'] = `Bearer ${token}`
+    request.headers['Authorization'] = `Bearer ${token}`
   }
   return request
 }

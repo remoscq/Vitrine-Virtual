@@ -1,5 +1,11 @@
 // src/utils/testFCM.js
-import messaging from '@react-native-firebase/messaging';
+import {
+  AuthorizationStatus,
+  getMessaging,
+  getToken,
+  onMessage,
+  requestPermission,
+} from '@react-native-firebase/messaging';
 
 /**
  * Solicita permissão e obtém o token de registro FCM v1.
@@ -8,10 +14,11 @@ import messaging from '@react-native-firebase/messaging';
 export async function testFCMToken() {
   try {
     // 1. Solicitar permissão (obrigatório no iOS, recomendado no Android 13+)
-    const authStatus = await messaging().requestPermission();
+    const messaging = getMessaging();
+    const authStatus = await requestPermission(messaging);
     const enabled =
-      authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-      authStatus === messaging.AuthorizationStatus.PROVISIONAL;
+      authStatus === AuthorizationStatus.AUTHORIZED ||
+      authStatus === AuthorizationStatus.PROVISIONAL;
 
     if (!enabled) {
       console.warn('❌ Permissão de notificação negada pelo usuário.');
@@ -19,12 +26,12 @@ export async function testFCMToken() {
     }
 
     // 2. Obter o token FCM (agora usa HTTP v1 internamente)
-    const token = await messaging().getToken();
+    const token = await getToken(messaging);
     console.log('✅ Token FCM v1 obtido com sucesso:');
     console.log(token);
 
     // 3. Listener para mensagens em foreground (FCM v1)
-    const unsubscribe = messaging().onMessage(async remoteMessage => {
+    const unsubscribe = onMessage(messaging, async remoteMessage => {
       console.log('📩 Mensagem FCM recebida em foreground:', remoteMessage);
     });
 

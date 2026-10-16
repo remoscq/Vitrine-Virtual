@@ -12,7 +12,7 @@ const BaseIcon = createIconSetFromIcoMoon(
   'Phosphor.ttf'
 )
 
-export const PhosporIcon = ({ name, size, style, ...props }) => {
+export const PhosporIcon = ({ name, size = 28, style = {}, ...props }) => {
   const boxStyle = StyleSheet.compose({ width: size, height: size * 1.25 }, style)
   return (
         <BaseIcon
@@ -39,10 +39,6 @@ const styles = StyleSheet.create({
   }
 })
 
-PhosporIcon.defaultProps = {
-  style: {},
-  size: 28
-}
 
 PhosporIcon.propTypes = {
   name: PropTypes.string.isRequired,

@@ -17,9 +17,10 @@ const Input = React.forwardRef(
       touched,
       style,
       inputStyles,
-      secureTextEntry,
+      secureTextEntry = false,
       width,
-      showError,
+      showError = true,
+      editable = true,
       ...props
     },
     ref
@@ -43,7 +44,7 @@ const Input = React.forwardRef(
             <>
                 <TouchableWithoutFeedback onPress={focusInput}>
                     <FormStyles.InputContainer
-                        editable={props.editable}
+                        editable={editable}
                         style={{ width: width || Theme.CONTAINER.CONTENT_WIDTH, ...style }}>
                         {label && <FormStyles.Label>{label}</FormStyles.Label>}
 
@@ -63,6 +64,7 @@ const Input = React.forwardRef(
                                     secureTextEntry={secureTextEntry ? !passwordVisible : false}
                                     autoCapitalize={secureTextEntry ? 'none' : 'sentences'}
                                     placeholderTextColor={Theme.COLORS.MUTED}
+                                    editable={editable}
                                     {...props}
                                     {...values}
                                 />
@@ -125,10 +127,5 @@ Input.propTypes = {
   inputStyles: PropTypes.any
 }
 
-Input.defaultProps = {
-  secureTextEntry: false,
-  editable: true,
-  showError: true
-}
 
 export default Input

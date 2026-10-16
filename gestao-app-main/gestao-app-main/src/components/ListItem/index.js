@@ -12,17 +12,17 @@ import { If } from '../Conditional'
 
 const ListItem = ({
   title,
-  value: text,
+  value: text = 0,
   status,
-  money,
-  date,
-  description,
+  money = true,
+  date = null,
+  description = null,
   iconImage,
-  iconStyle,
-  formatDate,
-  titleOptions,
-  customStyles,
-  actions,
+  iconStyle = {},
+  formatDate = 'dd/MM HH:mm',
+  titleOptions = styles.text,
+  customStyles = {},
+  actions = <></>,
   ...props
 }) => {
   const stylesHelper = {
@@ -142,20 +142,6 @@ const styles = {
 
 }
 
-ListItem.defaultProps = {
-  // eslint-disable-next-line react/display-name
-  icon: 'currency-dollar',
-  color: Theme.COLORS.AZUL_SECUNDARIO,
-  formatDate: 'dd/MM HH:mm',
-  description: null,
-  money: true,
-  date: null,
-  customStyles: {},
-  iconStyle: {},
-  titleOptions: styles.text,
-  value: 0,
-  actions: <></>
-}
 
 ListItem.propTypes = {
   icon: PropTypes.elementType,
