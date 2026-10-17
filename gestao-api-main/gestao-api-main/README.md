@@ -29,6 +29,8 @@ Pré-requisitos: Docker com o plugin Compose. O `docker-compose.yml` sobe três 
 | `db` | `mysql:8.0` | `localhost:3307` (usuário `root`, senha `root`, banco `vitrine`) |
 | `mailpit` | `axllent/mailpit` | http://localhost:8025 (e-mails enviados pela API) |
 
+**Atalho:** na raiz do repositório, `./scripts/api.sh` faz todos os passos abaixo: cria e ajusta o `.env`, sobe os containers, gera a chave e popula o banco, mas só se ele estiver vazio. `./scripts/api.sh --reset` recria o banco do zero e `./scripts/api.sh --down` para os containers.
+
 ### Primeira execução
 
 1. Crie o `.env` a partir do `.env.example` e ajuste estas variáveis:
@@ -110,6 +112,17 @@ docker compose logs -f app                 # logs da API
 ```
 
 No emulador Android, o app acessa a API local em `http://10.0.2.2:8000/api`.
+
+### Dois clones na mesma máquina
+
+O Docker Compose dá ao projeto o nome da pasta (`gestao-api-main`), que é o mesmo em qualquer clone. Por isso, dois clones na mesma máquina usam os mesmos containers e o **mesmo banco**. Para rodar um segundo clone isolado, dê outro nome ao projeto e outras portas no terminal desse clone:
+
+```bash
+export COMPOSE_PROJECT_NAME=vitrine-teste APP_PORT=8001 FORWARD_DB_PORT=3308 FORWARD_MAILPIT_DASHBOARD_PORT=8026
+./scripts/api.sh
+```
+
+Esse clone terá banco próprio, e a API dele responde em `http://<seu IP>:8001/api`. Ajuste o `API_URL_DEV` do app de acordo. Para apagar tudo dele depois, rode `docker compose down -v` nesta pasta, com as mesmas variáveis exportadas.
 
 ### Problemas conhecidos no ambiente local
 
