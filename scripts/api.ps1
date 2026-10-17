@@ -4,10 +4,12 @@
 #   .\scripts\api.ps1 -Reset    sobe a API e RECRIA o banco do zero (apaga os dados)
 #   .\scripts\api.ps1 -Down     para os containers (os dados do banco são mantidos)
 #
+# Antes de tudo roda o verificar.ps1 -Parte api (pule com -SemVerificar).
+#
 # Escrito para o Windows PowerShell 5.1 (o que vem no Windows). Erros de comandos externos são
 # checados pelo código de saída: com ErrorActionPreference=Stop, o 5.1 aborta em qualquer texto
 # que docker/mysql escrevam no stderr, mesmo avisos.
-param([switch]$Reset, [switch]$Down)
+param([switch]$Reset, [switch]$Down, [switch]$SemVerificar)
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 
@@ -19,9 +21,10 @@ Set-Location $ApiDir
 
 if ($Down) { docker compose down; exit $LASTEXITCODE }
 
-if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { Fail 'Docker não encontrado. Instale o Docker Desktop.' }
-docker info *> $null
-if ($LASTEXITCODE -ne 0) { Fail 'O Docker não está respondendo. Abra o Docker Desktop e espere ele terminar de iniciar.' }
+if (-not $SemVerificar) {
+  & (Join-Path $PSScriptRoot 'verificar.ps1') -Parte api -Resumido
+  if ($LASTEXITCODE -ne 0) { exit 1 }
+}
 
 # --- .env ---------------------------------------------------------------------
 

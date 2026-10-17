@@ -6,9 +6,11 @@
 # Usa o celular conectado; se não houver, o emulador aberto; se não houver, abre o primeiro
 # emulador (AVD) disponível, só depois de compilar, para não disputar memória com o build.
 # A API precisa estar no ar: .\scripts\api.ps1 (ou use .\scripts\dev.ps1 para subir tudo).
+# Antes de tudo roda o verificar.ps1 -Parte app (pule com -SemVerificar).
 #
 # Escrito para o Windows PowerShell 5.1. Erros de comandos externos são checados pelo código de
 # saída (com ErrorActionPreference=Stop, o 5.1 aborta em qualquer texto no stderr, mesmo avisos).
+param([switch]$SemVerificar)
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'   # a barra de progresso deixa o Invoke-WebRequest do 5.1 muito lento
 
@@ -26,23 +28,17 @@ $Utf8NoBom = New-Object System.Text.UTF8Encoding $false
 
 # --- Pré-requisitos -----------------------------------------------------------
 
-$node = Get-Command node -ErrorAction SilentlyContinue
-if (-not $node) { Fail 'Node.js não encontrado. Instale o Node 22 ou 24 (winget install OpenJS.NodeJS.LTS).' }
-$nodeMajor = [int](node -p "process.versions.node.split('.')[0]")
-if ($nodeMajor -lt 22 -or $nodeMajor -ge 26) { Fail "Node $nodeMajor não suportado; use Node 22 a 25." }
-if (-not (Get-Command yarn -ErrorAction SilentlyContinue)) {
-  Fail 'Yarn não encontrado. Abra um PowerShell como administrador e rode: corepack enable'
+if (-not $SemVerificar) {
+  & (Join-Path $PSScriptRoot 'verificar.ps1') -Parte app -Resumido
+  if ($LASTEXITCODE -ne 0) { exit 1 }
 }
 
-if (-not (Get-Command java -ErrorAction SilentlyContinue)) { Fail 'Java não encontrado. Instale o JDK 17 (winget install Microsoft.OpenJDK.17).' }
-$javaVersion = cmd /c 'java -version 2>&1' | Select-Object -First 1
-$javaMajor = if ("$javaVersion" -match 'version "(\d+)') { [int]$Matches[1] } else { 0 }
-if ($javaMajor -lt 17) { Fail "Java $javaMajor encontrado; o build precisa do JDK 17 ou mais novo." }
-
+$node = Get-Command node -ErrorAction SilentlyContinue
+if (-not $node) { Fail 'Node.js não encontrado. Rode .\scripts\verificar.ps1 para ver o que falta.' }
 $sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } elseif ($env:ANDROID_SDK_ROOT) { $env:ANDROID_SDK_ROOT } else { Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
 $adb = Join-Path $sdk 'platform-tools\adb.exe'
 $emulator = Join-Path $sdk 'emulator\emulator.exe'
-if (-not (Test-Path $adb)) { Fail "Android SDK não encontrado em $sdk. Instale pelo Android Studio ou defina ANDROID_HOME." }
+if (-not (Test-Path $adb)) { Fail "Android SDK não encontrado em $sdk. Rode .\scripts\verificar.ps1 para ver o que falta." }
 $env:ANDROID_HOME = $sdk
 
 # --- .env do app --------------------------------------------------------------
