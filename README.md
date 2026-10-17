@@ -17,6 +17,8 @@ Com Docker, Node 22, JDK 17 e o Android SDK instalados (detalhes no [README do a
 
 `Ctrl+C` encerra o Metro; a API continua no ar (`./scripts/dev.sh --down` para). `./scripts/dev.sh --reset` recria o banco do zero.
 
+No **Windows**, use `.\scripts\dev.ps1` no PowerShell. A máquina precisa de alguns ajustes antes, descritos na [seção Windows do README do app](gestao-app-main/gestao-app-main/README.md#windows).
+
 Também dá para subir cada parte separadamente: `./scripts/api.sh` só a API, `./scripts/app.sh` só o app (por exemplo, usando a API de outra máquina).
 
 Usuários de teste (senha `123123123`): `company@system.com` e `admin@system.com`.

@@ -1,0 +1,12 @@
+# Quebras de linha fixas para arquivos que quebram quando o Git converte LF <-> CRLF
+# (o Git para Windows converte por padrão, via core.autocrlf).
+
+# Executados por bash ou aplicados pelo patch-package: sempre LF
+*.sh       text eol=lf
+*.patch    text eol=lf
+gradlew    text eol=lf
+
+# Executados pelo Windows: sempre CRLF
+*.ps1      text eol=crlf
+*.bat      text eol=crlf
+*.cmd      text eol=crlf
