@@ -50,7 +50,7 @@ Usuários de teste (senha `123123123`): `company@system.com` (empresa demo, com 
 
 ## Windows
 
-No Windows, os scripts são em PowerShell: `.\scripts\verificar.ps1`, `.\scripts\dev.ps1`, `.\scripts\api.ps1` e `.\scripts\app.ps1`. O passo a passo completo, da instalação das ferramentas até o login no app, está no [README da raiz](../../README.md).
+No Windows, os scripts são em PowerShell: `.\scripts\verificar.ps1`, `.\scripts\dev.ps1`, `.\scripts\api.ps1` e `.\scripts\app.ps1`. O passo a passo completo, da instalação das ferramentas até o login no app, está em [docs/windows.md](../../docs/windows.md). Para Linux, veja [docs/linux.md](../../docs/linux.md).
 
 ## Celular via USB
 
