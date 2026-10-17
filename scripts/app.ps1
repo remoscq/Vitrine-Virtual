@@ -109,7 +109,8 @@ $warm = $null
 try {
   # --- Metro ------------------------------------------------------------------
 
-  function Test-Metro { try { (Invoke-WebRequest 'http://localhost:8081/status' -UseBasicParsing -TimeoutSec 3).Content -match 'running' } catch { $false } }
+  # RawContent, não Content: o /status vem sem Content-Type e aí o 5.1 devolve o Content como Byte[]
+  function Test-Metro { try { (Invoke-WebRequest 'http://localhost:8081/status' -UseBasicParsing -TimeoutSec 3).RawContent -match 'packager-status:running' } catch { $false } }
 
   $metroLog = Join-Path $env:TEMP 'vitrine-metro.log'
   if (Test-Metro) {
