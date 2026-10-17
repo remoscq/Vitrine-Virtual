@@ -12,3 +12,7 @@ build_output.txt
 bundle_status.txt
 crash_*.txt
 run_test*.sh
+
+# Dependências e segredos locais (nunca versionar)
+node_modules/
+.env
