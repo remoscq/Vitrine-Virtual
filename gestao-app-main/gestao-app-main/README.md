@@ -18,7 +18,7 @@ Só o Android foi validado. A pasta `ios/` existe, mas não é testada.
 | Node.js | 22 a 25 (ver `.node-version`) |
 | Yarn | 1.22 (`corepack enable` instala) |
 | JDK | 17 |
-| Android SDK | Platform 36, Build-Tools 35, NDK 29.0.14206865 |
+| Android SDK | Platform 36, Build-Tools 36, NDK 29.0.14206865, CMake |
 | Docker | Com o plugin Compose, para a API |
 
 O SDK, a plataforma e o NDK podem ser instalados pelo Android Studio (SDK Manager). O script procura o SDK em `$ANDROID_HOME` ou em `~/Android/Sdk`.
@@ -50,64 +50,7 @@ Usuários de teste (senha `123123123`): `company@system.com` (empresa demo, com 
 
 ## Windows
 
-No Windows os scripts são em PowerShell: `.\scripts\dev.ps1` (com `-Reset` e `-Down`), `.\scripts\api.ps1` e `.\scripts\app.ps1`. Fazem o mesmo que as versões `.sh`, que não funcionam no Windows (nem pelo Git Bash).
-
-### Preparando a máquina (uma vez)
-
-1. Instale as ferramentas (PowerShell):
-
-   ```powershell
-   winget install Git.Git
-   winget install OpenJS.NodeJS.LTS
-   winget install Microsoft.OpenJDK.17
-   winget install Google.AndroidStudio
-   winget install Docker.DockerDesktop
-   ```
-
-2. **Android Studio → SDK Manager**:
-   - aba *SDK Platforms*: **Android 16 (API 36)**;
-   - aba *SDK Tools*, com "Show Package Details" marcado: **Build-Tools 35.0.0**, **NDK (Side by side) 29.0.14206865**, **Android Emulator** e **Platform-Tools**.
-
-   Depois, no **Device Manager**, crie um emulador (ex.: Pixel 7, API 35).
-
-3. Em um **PowerShell como administrador**:
-
-   ```powershell
-   # Caminhos longos: a build nativa gera caminhos com mais de 260 caracteres
-   New-ItemProperty -Path HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force
-   git config --system core.longpaths true
-   # Yarn
-   corepack enable
-   # Aceleração do emulador (pede reinicialização)
-   Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform
-   ```
-
-4. Em um PowerShell comum, libere a execução de scripts locais (o padrão do Windows bloqueia todos):
-
-   ```powershell
-   Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-   ```
-
-5. Abra o **Docker Desktop** uma vez e espere ele terminar a configuração (usa o WSL2).
-
-6. Reinicie o Windows.
-
-### Rodando
-
-Clone numa **pasta curta**. Mesmo com os caminhos longos ativados, algumas ferramentas da build nativa ainda esbarram no limite de 260 caracteres:
-
-```powershell
-git clone git@github.com:viniciusdevnas/Vitrine-Virtual.git C:\dev\vitrine
-cd C:\dev\vitrine
-.\scripts\dev.ps1
-```
-
-Quem já tinha um clone feito antes de o repositório ter o `.gitattributes` deve clonar de novo. Nesse clone antigo, os patches e scripts podem ter ficado com quebras de linha do Windows (CRLF), e o `yarn install` falha ao aplicar os patches.
-
-### Celular no Windows
-
-- Celulares Samsung precisam do **Samsung Android USB Driver** (site da Samsung) para o `adb` enxergar o aparelho. Outras marcas: driver do fabricante ou o "Google USB Driver" do SDK Manager.
-- Na primeira vez, o **Firewall do Windows** pergunta se libera o acesso do Docker. Permita em **redes privadas**, senão o celular não alcança a API pelo Wi-Fi.
+No Windows, os scripts são em PowerShell: `.\scripts\verificar.ps1`, `.\scripts\dev.ps1`, `.\scripts\api.ps1` e `.\scripts\app.ps1`. O passo a passo completo, da instalação das ferramentas até o login no app, está no [README da raiz](../../README.md).
 
 ## Celular via USB
 
@@ -125,7 +68,14 @@ API_URL_DEV=http://192.168.0.10:8000/api   # usada no build de debug
 API_URL_PROD=https://...                   # usada no build de release
 ```
 
-O `react-native-dotenv` guarda o valor em cache. Depois de mudar o `.env`, reinicie o Metro com `yarn start --reset-cache`.
+O `react-native-dotenv` grava esses valores no bundle, e o Metro guarda o bundle em cache. Depois de mudar o `.env`, encerre o Metro, apague o cache e suba o Metro de novo:
+
+```bash
+rm -rf "${TMPDIR:-/tmp}/metro-cache" && yarn start                   # Linux e macOS
+Remove-Item -Recurse -Force "$env:TEMP\metro-cache"; yarn start      # Windows (PowerShell)
+```
+
+`yarn start --reset-cache` faz o mesmo, mas no Windows costuma falhar com `EMFILE: too many open files` quando o cache é grande.
 
 ## Comandos
 
@@ -141,7 +91,7 @@ yarn android:clear    # apaga os caches de build do Gradle
 | Sintoma | Causa e solução |
 |---|---|
 | Tela vermelha "Unable to load script" | O Metro não está rodando. Rode `./scripts/app.sh` ou `yarn start` e recarregue o app. |
-| Login falha com `Network Error` | A API está fora do ar (`./scripts/api.sh`), o IP da máquina mudou (apague o `.env` para recriá-lo) ou o celular não está no mesmo Wi-Fi. |
+| Login falha com `Network Error` | A API está fora do ar (`./scripts/api.sh`), o IP da máquina mudou (apague o `.env` para recriá-lo e limpe o cache do Metro, veja [Configuração](#configuração-env)) ou o celular não está no mesmo Wi-Fi. |
 | Instalação parada em "Instalando no dispositivo", ou `InstallException` | Há um aviso do Play Protect ou de instalação via USB esperando na tela do celular. |
 | "Fast Refresh disconnected" | O app perdeu a conexão de recarga com o Metro. Recarregue o app (R duas vezes no emulador, ou sacudir o celular → Reload). |
 | Emulador lento, com "System UI isn't responding" | O AVD está sem aceleração de vídeo. No Android Studio: Device Manager → editar o AVD → Graphics: Hardware. |
