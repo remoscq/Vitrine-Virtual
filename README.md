@@ -12,8 +12,11 @@ Vitrine de produtos e serviços de comerciantes locais.
 Com Docker, Node 22, JDK 17 e o Android SDK instalados (detalhes no [README do app](gestao-app-main/gestao-app-main/README.md#pré-requisitos)), e um celular conectado via USB ou um emulador:
 
 ```bash
-./scripts/api.sh   # sobe a API e popula o banco na primeira vez
-./scripts/app.sh   # instala as dependências, sobe o Metro e roda o app
+./scripts/dev.sh   # sobe a API (com seed na primeira vez) e roda o app
 ```
+
+`Ctrl+C` encerra o Metro; a API continua no ar (`./scripts/dev.sh --down` para). `./scripts/dev.sh --reset` recria o banco do zero.
+
+Também dá para subir cada parte separadamente: `./scripts/api.sh` só a API, `./scripts/app.sh` só o app (por exemplo, usando a API de outra máquina).
 
 Usuários de teste (senha `123123123`): `company@system.com` e `admin@system.com`.

@@ -28,19 +28,23 @@ O SDK, a plataforma e o NDK podem ser instalados pelo Android Studio (SDK Manage
 Na raiz do repositório, com um celular conectado via USB ou um emulador criado no Android Studio:
 
 ```bash
-./scripts/api.sh   # sobe a API em Docker e popula o banco na primeira vez
-./scripts/app.sh   # instala as dependências, sobe o Metro e roda o app
+./scripts/dev.sh   # sobe a API (com seed na primeira vez) e roda o app
 ```
 
-O `app.sh`:
+O `dev.sh` roda o `./scripts/api.sh` e depois o `./scripts/app.sh`, que também podem ser usados separadamente. O `app.sh`:
 
-- confere Node, JDK e Android SDK;
-- cria o `.env` apontando para a API desta máquina (`http://<seu IP>:8000/api`);
-- roda `yarn install`;
-- abre o primeiro emulador disponível se não houver celular conectado;
-- sobe o Metro e instala o app (`yarn android`). Ctrl+C encerra o Metro.
+1. confere Node, JDK e Android SDK;
+2. cria o `.env` apontando para a API desta máquina (`http://<seu IP>:8000/api`; respeita `APP_PORT`);
+3. roda `yarn install`;
+4. escolhe o dispositivo: o celular conectado, senão o emulador aberto, senão o primeiro AVD;
+5. compila só para a arquitetura desse dispositivo;
+6. sobe o Metro e já monta o bundle JavaScript;
+7. se precisar abrir o emulador, primeiro libera a memória do Gradle e só então o abre;
+8. instala e abre o app. `Ctrl+C` encerra o Metro; a API e o emulador continuam abertos.
 
-A primeira build leva de 7 a 10 minutos; as seguintes, 1 a 2 minutos.
+A primeira build leva de 4 a 10 minutos, dependendo da máquina; as seguintes, menos de 1 minuto.
+
+**Memória:** a primeira build com o emulador pede bastante RAM. Em máquinas com 16 GB, feche o navegador e outros programas pesados.
 
 Usuários de teste (senha `123123123`): `company@system.com` (empresa demo, com produtos) e `admin@system.com` (super admin).
 
@@ -77,5 +81,7 @@ yarn android:clear    # apaga os caches de build do Gradle
 |---|---|
 | Tela vermelha "Unable to load script" | O Metro não está rodando. Rode `./scripts/app.sh` ou `yarn start` e recarregue o app. |
 | Login falha com `Network Error` | A API está fora do ar (`./scripts/api.sh`), o IP da máquina mudou (apague o `.env` para recriá-lo) ou o celular não está no mesmo Wi-Fi. |
-| `InstallException` / `ShellCommandUnresponsiveException` | Há um aviso do Play Protect ou de instalação via USB esperando na tela do celular. |
+| Instalação parada em "Instalando no dispositivo", ou `InstallException` | Há um aviso do Play Protect ou de instalação via USB esperando na tela do celular. |
+| "Fast Refresh disconnected" | O app perdeu a conexão de recarga com o Metro. Recarregue o app (R duas vezes no emulador, ou sacudir o celular → Reload). |
+| Emulador lento, com "System UI isn't responding" | O AVD está sem aceleração de vídeo. No Android Studio: Device Manager → editar o AVD → Graphics: Hardware. |
 | `adb devices` não lista o celular | A depuração USB está desligada, ou o aviso de autorização não foi aceito. |

@@ -1,14 +1,19 @@
 #!/usr/bin/env bash
-# Instala as dependências, sobe o Metro e roda o app Android no celular (USB) ou no emulador.
+# Instala as dependências, compila e roda o app Android no celular (USB) ou no emulador.
 #
 #   ./scripts/app.sh
 #
-# Se não houver celular conectado, abre o primeiro emulador (AVD) disponível.
-# A API precisa estar no ar: ./scripts/api.sh
+# Usa o celular conectado; se não houver, o emulador aberto; se não houver, abre o primeiro
+# emulador (AVD) disponível, só depois de compilar, para não disputar memória com o build.
+# A API precisa estar no ar: ./scripts/api.sh (ou use ./scripts/dev.sh para subir tudo).
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "$0")/../gestao-app-main/gestao-app-main" && pwd)"
 cd "$APP_DIR"
+
+APP_ID="com.appuneb"
+APK="android/app/build/outputs/apk/debug/app-debug.apk"
+API_PORT="${APP_PORT:-8000}"   # mesma variável que o docker-compose da API usa
 
 info() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33mAtenção:\033[0m %s\n' "$*"; }
@@ -37,8 +42,8 @@ IP="$(host_ip)"
 
 if [ ! -f .env ]; then
   [ -n "$IP" ] || fail "Não consegui descobrir o IP desta máquina. Crie o .env a partir do .env.example."
-  info "Criando .env com a API em http://$IP:8000/api"
-  sed "s#^API_URL_DEV=.*#API_URL_DEV=http://$IP:8000/api#" .env.example > .env
+  info "Criando .env com a API em http://$IP:$API_PORT/api"
+  sed "s#^API_URL_DEV=.*#API_URL_DEV=http://$IP:$API_PORT/api#" .env.example > .env
 fi
 API_URL="$(sed -n 's/^API_URL_DEV=//p' .env)"
 case "$API_URL" in
@@ -54,25 +59,35 @@ fi
 info "Instalando dependências"
 yarn install --frozen-lockfile
 
-# --- Dispositivo -------------------------------------------------------------
+# --- Escolha do dispositivo (sem abrir nada ainda) ---------------------------
 
 adb start-server >/dev/null 2>&1
-connected() { adb devices | awk 'NR>1 && $2=="device"' | grep -q .; }
+online() { adb devices | awk 'NR>1 && $2=="device" {print $1}'; }
 
-if ! connected; then
+SERIAL="$(online | grep -v '^emulator-' | head -1 || true)"   # celular tem prioridade
+[ -n "$SERIAL" ] || SERIAL="$(online | head -1 || true)"       # senão, emulador já aberto
+AVD=""
+if [ -n "$SERIAL" ]; then
+  ABI="$(adb -s "$SERIAL" shell getprop ro.product.cpu.abi | tr -d '\r')"
+  info "Dispositivo: $(adb -s "$SERIAL" shell getprop ro.product.model | tr -d '\r') ($ABI)"
+else
   if adb devices | grep -q unauthorized; then
     fail "Celular conectado mas não autorizado. Desbloqueie a tela e aceite 'Permitir depuração USB'."
   fi
   AVD="$(emulator -list-avds 2>/dev/null | head -1 || true)"
   [ -n "$AVD" ] || fail "Nenhum celular (com depuração USB ativa) nem emulador encontrado. Conecte um celular ou crie um AVD no Android Studio."
-  info "Nenhum celular conectado; abrindo o emulador $AVD"
-  nohup emulator -avd "$AVD" -no-snapshot-load >/dev/null 2>&1 &
-  adb wait-for-device
-  until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 3; done
+  ABI="$(sed -n 's/^abi.type=//p' "$HOME/.android/avd/$AVD.avd/config.ini" 2>/dev/null | head -1)"
+  ABI="${ABI:-x86_64}"
+  info "Nenhum celular conectado; vai usar o emulador $AVD ($ABI), que abre depois da compilação"
 fi
-info "Dispositivos: $(adb devices -l | awk 'NR>1 && $2=="device" {for(i=1;i<=NF;i++) if($i ~ /^model:/) printf "%s ", substr($i,7)}')"
 
-# --- Metro + build -----------------------------------------------------------
+# --- Build -------------------------------------------------------------------
+
+info "Compilando para $ABI (a primeira build leva de 7 a 10 minutos)"
+(cd android && ./gradlew app:assembleDebug -PreactNativeArchitectures="$ABI") \
+  || fail "A compilação falhou. Veja o erro acima."
+
+# --- Metro -------------------------------------------------------------------
 
 metro_up() { node -e "require('http').get('http://localhost:8081/status',r=>process.exit(0)).on('error',()=>process.exit(1))"; }
 
@@ -90,22 +105,52 @@ else
   metro_up || fail "O Metro não subiu. Veja $METRO_LOG"
 fi
 
-info "Compilando e instalando (a primeira build leva alguns minutos)"
-if ! yarn android --no-packager --active-arch-only; then
-  cat >&2 <<'EOF'
+# Monta o bundle enquanto o emulador inicia: na primeira vez leva ~40 s, e se o app abrir antes
+# disso a conexão do Fast Refresh esgota o tempo e cai ("Fast Refresh disconnected").
+info "Montando o bundle JavaScript em segundo plano"
+node -e "require('http').get('http://localhost:8081/index.bundle?platform=android&dev=true&minify=false',r=>{r.resume();r.on('end',()=>process.exit(0))}).on('error',()=>process.exit(1))" &
+WARM_PID=$!
 
-A build ou a instalação falhou. Se o erro foi "InstallException" ou "ShellCommandUnresponsive",
-olhe a tela do celular: na primeira instalação o Google Play Protect pergunta se quer enviar
-o app para verificação (escolha "Não enviar") ou o celular pede confirmação para instalar via USB.
-Depois rode ./scripts/app.sh de novo.
-EOF
-  exit 1
+# --- Emulador ----------------------------------------------------------------
+
+if [ -n "$AVD" ]; then
+  # Gradle e Kotlin ficam com vários GB em memória depois do build; o emulador precisa deles.
+  info "Liberando a memória do Gradle antes de abrir o emulador"
+  (cd android && ./gradlew --stop >/dev/null 2>&1) || true
+
+  EMU_LOG="${TMPDIR:-/tmp}/vitrine-emulator.log"
+  info "Abrindo o emulador $AVD (log em $EMU_LOG)"
+  nohup emulator -avd "$AVD" -no-snapshot-load > "$EMU_LOG" 2>&1 &
+  EMU_PID=$!
+  for _ in $(seq 1 100); do
+    kill -0 "$EMU_PID" 2>/dev/null || { tail -n 15 "$EMU_LOG" >&2; fail "O emulador fechou ao iniciar. Veja $EMU_LOG"; }
+    SERIAL="$(online | grep '^emulator-' | head -1 || true)"
+    if [ -n "$SERIAL" ] && [ "$(adb -s "$SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then
+      break
+    fi
+    sleep 3
+  done
+  [ -n "$SERIAL" ] && [ "$(adb -s "$SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] \
+    || fail "O emulador não terminou de iniciar em 5 minutos. Veja $EMU_LOG"
 fi
 
+wait "$WARM_PID" || warn "Não consegui montar o bundle antes; o app vai montá-lo ao abrir."
+
+# --- Instalação --------------------------------------------------------------
+
+info "Instalando no dispositivo. Se aparecer o aviso do Google Play Protect, escolha \"Não enviar\"."
+if ! adb -s "$SERIAL" install -r "$APK"; then
+  fail "A instalação falhou. Confira a tela do dispositivo (Play Protect ou confirmação de instalação via USB) e rode o script de novo."
+fi
+adb -s "$SERIAL" reverse tcp:8081 tcp:8081 >/dev/null
+adb -s "$SERIAL" shell am start -n "$APP_ID/.MainActivity" >/dev/null
+
 if [ -n "$METRO_PID" ]; then
-  info "App instalado. Metro rodando; Ctrl+C encerra."
+  info "App aberto. Metro rodando; Ctrl+C encerra (a API e o emulador continuam)."
   tail -n +1 -f "$METRO_LOG" &
   TAIL_PID=$!
   trap 'kill "$METRO_PID" "$TAIL_PID" 2>/dev/null' EXIT
   wait "$METRO_PID"
+else
+  info "App aberto, usando o Metro que já estava rodando."
 fi
