@@ -7,7 +7,7 @@
 #   .\scripts\verificar.ps1 -Resumido    mostra só o que precisa de atenção (é o modo usado pelos outros scripts)
 #
 # Sai com código 1 se faltar algo obrigatório ([FALTA]). Avisos ([AVISO]) não impedem de seguir.
-# O passo a passo de instalação de cada item está no README.md da raiz.
+# O passo a passo de instalação de cada item está em docs\windows.md.
 param([ValidateSet('tudo', 'api', 'app')][string]$Parte = 'tudo', [switch]$Resumido)
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
@@ -15,7 +15,7 @@ $ProgressPreference = 'SilentlyContinue'
 $Raiz = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $AppDir = Join-Path $Raiz 'gestao-app-main\gestao-app-main'
 $ApiPort = if ($env:APP_PORT) { $env:APP_PORT } else { '8000' }   # mesma variável do docker-compose da API
-$Readme = 'README.md (raiz do projeto)'
+$Readme = 'docs\windows.md'
 $querApp = $Parte -ne 'api'
 $querApi = $Parte -ne 'app'
 
