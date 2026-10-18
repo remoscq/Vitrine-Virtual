@@ -26,6 +26,20 @@ class ProductsServicesService
         }
     }
 
+    // Escrita: lojista só altera produtos da própria empresa.
+    protected function writableModel()
+    {
+        $user = Auth::user();
+
+        if ($user->isSuperAdmin()) {
+            return $this->model();
+        }
+
+        $companyId = $user->isCompany() ? $user->company?->id : null;
+
+        return ProductsServices::where('company_id', $companyId ?? 0);
+    }
+
     public function index (Request $request)
     {
         $result = Helpers::indexQueryBuilder($request, [], $this->model());
@@ -82,7 +96,12 @@ class ProductsServicesService
 
         DB::transaction(function () use ($request, &$result, &$id) {
 
-            $result = $this->model()->findOrFail($id);
+            $result = $this->writableModel()->findOrFail($id);
+
+            // Só o admin troca o dono do produto.
+            if (!Auth::user()->isSuperAdmin()) {
+                $request->merge(['company_id' => $result->company_id]);
+            }
 
             $this->validationRules()->validate(array_merge(['id' => $id], $request->all()));
 
@@ -117,6 +136,18 @@ class ProductsServicesService
         });
 
         return $result->load($this->relationships());
+    }
+
+    public function destroy (Request $request, $id = null)
+    {
+        $result = null;
+
+        DB::transaction(function () use (&$result, &$id) {
+            $result = $this->writableModel()->findOrFail($id);
+            $result->delete();
+        });
+
+        return $result;
     }
 
     public function show (Request $request, $id = null)
