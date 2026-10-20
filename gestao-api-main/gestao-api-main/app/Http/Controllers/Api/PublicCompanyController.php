@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PublicCompanyResource;
+use App\Http\Resources\PublicProductResource;
 use App\Models\Company;
+use App\Models\ProductsServices;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Validator;
@@ -43,5 +45,38 @@ class PublicCompanyController extends Controller
             ->paginate(self::PER_PAGE, ['id', 'name', 'instagram', 'cel_phone']);
 
         return PublicCompanyResource::collection($companies);
+    }
+
+    public function show($id)
+    {
+        $company = Company::with('address:id,personable_id,personable_type,neighborhood')->find($id);
+
+        if (!$company) {
+            return $this->error('Empresa não encontrada', 404);
+        }
+
+        return new PublicCompanyResource($company);
+    }
+
+    public function products(Request $request, $id)
+    {
+        try {
+            Validator::make($request->all(), ['page' => 'sometimes|integer|min:1'])->validate();
+        } catch (ValidationException $v) {
+            return $this->error($v->errors(), 422);
+        }
+
+        // Empresa desativada (soft delete) não é encontrada: 404.
+        if (!Company::whereKey($id)->exists()) {
+            return $this->error('Empresa não encontrada', 404);
+        }
+
+        $products = ProductsServices::where('company_id', $id)
+            ->with(['category:id,name', 'city:id,name', 'state:id,uf'])
+            ->orderBy('name')
+            ->orderBy('id')
+            ->paginate(self::PER_PAGE);
+
+        return PublicProductResource::collection($products);
     }
 }

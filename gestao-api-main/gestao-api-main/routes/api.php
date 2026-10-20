@@ -25,6 +25,9 @@ Route::group(['namespace' => 'App\Http\Controllers\Api'], function (){
     Route::get('cities', 'CitiesStatesController@index_cities');
     Route::get('cities/nearest', 'CitiesStatesController@nearest_city');
     Route::get('public/companies', 'PublicCompanyController@index');
+    Route::get('public/companies/{id}', 'PublicCompanyController@show')->whereNumber('id');
+    Route::get('public/companies/{id}/products', 'PublicCompanyController@products')->whereNumber('id');
+    Route::get('public/products/{id}', 'PublicProductController@show')->whereNumber('id');
     Route::get('settings', 'SettingsController@index');
 });
 

@@ -47,6 +47,7 @@ class RefreshApp extends Command
         Artisan::call('db:seed', ['--class' => 'CitiesSeeder'], $output);
         Artisan::call('db:seed', ['--class' => 'DemoSeeder', '-v' => 'vvv'], $output);
         Artisan::call('db:seed', ['--class' => 'GuanambiTestMerchantsSeeder'], $output);
+        Artisan::call('db:seed', ['--class' => 'PublicShowcaseTestSeeder'], $output);
         Artisan::call('passport:install', [], $output);
 
         $output->writeln("<info>App fully refreshed! Now you can test and break things as you wish \o/</info>");

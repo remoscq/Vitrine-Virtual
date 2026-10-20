@@ -62,7 +62,7 @@ Pré-requisitos: Docker com o plugin Compose. O `docker-compose.yml` sobe três 
    docker compose exec app php artisan db:seed --class=SettingsSeeder
    ```
 
-   `app:refresh` recria o banco, as roles e permissões, os estados e municípios, a empresa demo, os comerciantes de teste de Guanambi e as credenciais do Passport. Não precisa de internet.
+   `app:refresh` recria o banco, as roles e permissões, os estados e municípios, a empresa demo, os comerciantes de teste de Guanambi, os dados de teste da vitrine pública (comentários e uma loja desativada) e as credenciais do Passport. Não precisa de internet.
 
 ### Estados e municípios
 
