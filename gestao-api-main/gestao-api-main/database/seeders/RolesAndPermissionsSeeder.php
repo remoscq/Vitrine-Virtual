@@ -86,6 +86,11 @@ class RolesAndPermissionsSeeder extends Seeder
         );
 
         $adminPermissions[] = Permission::updateOrCreate(
+            ['name' => 'product-services:edit'],
+            array_merge($guard_api, ['description' => 'Editar Produtos e Serviços'])
+        );
+
+        $adminPermissions[] = Permission::updateOrCreate(
             ['name' => 'product-services:delete'],
             array_merge($guard_api, ['description' => 'Excluir Produtos e Serviços'])
         );
