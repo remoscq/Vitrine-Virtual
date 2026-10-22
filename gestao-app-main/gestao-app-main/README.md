@@ -18,7 +18,7 @@ Só o Android foi validado. A pasta `ios/` existe, mas não é testada.
 | Node.js | 22 a 25 (ver `.node-version`) |
 | Yarn | 1.22 (`corepack enable` instala) |
 | JDK | 17 |
-| Android SDK | Platform 36, Build-Tools 35, NDK 29.0.14206865 |
+| Android SDK | Platform 36, Build-Tools 36, NDK 29.0.14206865, CMake |
 | Docker | Com o plugin Compose, para a API |
 
 O SDK, a plataforma e o NDK podem ser instalados pelo Android Studio (SDK Manager). O script procura o SDK em `$ANDROID_HOME` ou em `~/Android/Sdk`.
@@ -138,7 +138,14 @@ API_URL_DEV=http://192.168.0.10:8000/api   # usada no build de debug
 API_URL_PROD=https://...                   # usada no build de release
 ```
 
-O `react-native-dotenv` guarda o valor em cache. Depois de mudar o `.env`, reinicie o Metro com `yarn start --reset-cache`.
+O `react-native-dotenv` grava esses valores no bundle, e o Metro guarda o bundle em cache. Depois de mudar o `.env`, encerre o Metro, apague o cache e suba o Metro de novo:
+
+```bash
+rm -rf "${TMPDIR:-/tmp}/metro-cache" && yarn start                   # Linux e macOS
+Remove-Item -Recurse -Force "$env:TEMP\metro-cache"; yarn start      # Windows (PowerShell)
+```
+
+`yarn start --reset-cache` faz o mesmo, mas no Windows costuma falhar com `EMFILE: too many open files` quando o cache é grande.
 
 ## Comandos
 
@@ -154,7 +161,7 @@ yarn android:clear    # apaga os caches de build do Gradle
 | Sintoma | Causa e solução |
 |---|---|
 | Tela vermelha "Unable to load script" | O Metro não está rodando. Rode `./scripts/app.sh` ou `yarn start` e recarregue o app. |
-| Login falha com `Network Error` | A API está fora do ar (`./scripts/api.sh`), o IP da máquina mudou (apague o `.env` para recriá-lo) ou o celular não está no mesmo Wi-Fi. |
+| Login falha com `Network Error` | A API está fora do ar (`./scripts/api.sh`), o IP da máquina mudou (apague o `.env` para recriá-lo e limpe o cache do Metro, veja [Configuração](#configuração-env)) ou o celular não está no mesmo Wi-Fi. |
 | Instalação parada em "Instalando no dispositivo", ou `InstallException` | Há um aviso do Play Protect ou de instalação via USB esperando na tela do celular. |
 | "Fast Refresh disconnected" | O app perdeu a conexão de recarga com o Metro. Recarregue o app (R duas vezes no emulador, ou sacudir o celular → Reload). |
 | Emulador lento, com "System UI isn't responding" | O AVD está sem aceleração de vídeo. No Android Studio: Device Manager → editar o AVD → Graphics: Hardware. |
