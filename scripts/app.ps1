@@ -99,7 +99,7 @@ Push-Location android
 .\gradlew.bat app:assembleDebug "-PreactNativeArchitectures=$abi"
 $buildOk = ($LASTEXITCODE -eq 0)
 Pop-Location
-if (-not $buildOk) { Fail 'A compilação falhou. Veja o erro acima. Se for "Filename longer than 260 characters", clone o projeto numa pasta curta, como C:\dev\vitrine.' }
+if (-not $buildOk) { Fail 'A compilação falhou. Veja o erro acima. Se for "Filename longer than 260 characters", troque o ninja do SDK pelo 1.12+ (veja o README do app).' }
 
 # Metro e emulador rodam em consoles próprios (ocultos): no Windows o Ctrl+C vai para todos os
 # processos do console atual, e o emulador deve continuar aberto. O finally encerra o Metro
@@ -109,7 +109,8 @@ $warm = $null
 try {
   # --- Metro ------------------------------------------------------------------
 
-  function Test-Metro { try { (Invoke-WebRequest 'http://localhost:8081/status' -UseBasicParsing -TimeoutSec 3).Content -match 'running' } catch { $false } }
+  # RawContent, não Content: o /status vem sem Content-Type e aí o 5.1 devolve o Content como Byte[]
+  function Test-Metro { try { (Invoke-WebRequest 'http://localhost:8081/status' -UseBasicParsing -TimeoutSec 3).RawContent -match 'packager-status:running' } catch { $false } }
 
   $metroLog = Join-Path $env:TEMP 'vitrine-metro.log'
   if (Test-Metro) {

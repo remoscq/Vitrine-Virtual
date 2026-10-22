@@ -70,6 +70,19 @@ No Windows os scripts são em PowerShell: `.\scripts\dev.ps1` (com `-Reset` e `-
 
    Depois, no **Device Manager**, crie um emulador (ex.: Pixel 7, API 35).
 
+   O CMake 3.22.1 do SDK traz o ninja 1.10, que não aceita caminhos com mais de 260 caracteres, mesmo com os caminhos longos ativados (passo 3). A build nativa gera caminhos assim, então troque-o pelo 1.12.1 (o original fica salvo como `.bak`):
+
+   ```powershell
+   $bin = "$env:LOCALAPPDATA\Android\Sdk\cmake\3.22.1\bin"
+   Invoke-WebRequest https://github.com/ninja-build/ninja/releases/download/v1.12.1/ninja-win.zip -OutFile "$env:TEMP\ninja-win.zip" -UseBasicParsing
+   Expand-Archive "$env:TEMP\ninja-win.zip" "$env:TEMP\ninja" -Force
+   Copy-Item "$bin\ninja.exe" "$bin\ninja-1.10.2.exe.bak"
+   Copy-Item "$env:TEMP\ninja\ninja.exe" "$bin\ninja.exe" -Force
+   & "$bin\ninja.exe" --version   # 1.12.1
+   ```
+
+   Se a pasta `cmake\3.22.1` não existir, instale antes o **CMake 3.22.1** na aba *SDK Tools*.
+
 3. Em um **PowerShell como administrador**:
 
    ```powershell
@@ -94,7 +107,7 @@ No Windows os scripts são em PowerShell: `.\scripts\dev.ps1` (com `-Reset` e `-
 
 ### Rodando
 
-Clone numa **pasta curta**. Mesmo com os caminhos longos ativados, algumas ferramentas da build nativa ainda esbarram no limite de 260 caracteres:
+Clone numa **pasta curta**, para deixar folga no limite de caminhos do Windows:
 
 ```powershell
 git clone git@github.com:viniciusdevnas/Vitrine-Virtual.git C:\dev\vitrine
@@ -146,3 +159,5 @@ yarn android:clear    # apaga os caches de build do Gradle
 | "Fast Refresh disconnected" | O app perdeu a conexão de recarga com o Metro. Recarregue o app (R duas vezes no emulador, ou sacudir o celular → Reload). |
 | Emulador lento, com "System UI isn't responding" | O AVD está sem aceleração de vídeo. No Android Studio: Device Manager → editar o AVD → Graphics: Hardware. |
 | `adb devices` não lista o celular | A depuração USB está desligada, ou o aviso de autorização não foi aceito. |
+| Windows: `ninja: error: ... Filename longer than 260 characters` | O ninja do SDK é anterior ao 1.12. Troque-o (veja o passo 2 do setup no Windows) e apague `android\app\.cxx` antes de compilar de novo. |
+| App fecha logo ao abrir, com "Unable to load script" no logcat | O app abriu antes de o Metro responder. Com o Metro rodando, abra o app de novo. |
