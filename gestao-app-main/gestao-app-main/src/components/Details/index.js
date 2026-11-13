@@ -6,7 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   TextInput,
-  Linking, ToastAndroid, Alert
+  Linking, Alert
 } from 'react-native'
 import { XCircle, WhatsappLogo, ChatsTeardrop, InstagramLogo } from 'phosphor-react-native'
 import Theme from '../../constants/Themes'
@@ -83,18 +83,18 @@ const Details = ({
 
       itemSelecionado.comments = response
       formRef?.current?.resetForm()
-      ToastAndroid.showWithGravity(
-        'Avaliação registrada!',
-        ToastAndroid.LONG,
-        ToastAndroid.CENTER
-      )
+      Toast.show({
+        type: 'success',
+        text1: 'Avaliação registrada!',
+        position: 'bottom'
+      })
       setShowForm(false)
     } catch (error) {
-      ToastAndroid.showWithGravity(
-        'Erro ao enviar avaliação.',
-        ToastAndroid.SHORT,
-        ToastAndroid.CENTER
-      )
+      Toast.show({
+        type: 'error',
+        text1: 'Erro ao enviar avaliação.',
+        position: 'bottom'
+      })
     } finally {
       setCommentLoading(false)
     }
@@ -124,11 +124,11 @@ const Details = ({
           api
             .delete(`products-services/${itemSelecionado?.id}`)
             .then(() => {
-              ToastAndroid.showWithGravity(
-                'Excluído!',
-                ToastAndroid.LONG,
-                ToastAndroid.CENTER
-              )
+              Toast.show({
+                type: 'success',
+                text1: 'Excluído!',
+                position: 'bottom'
+              })
 
               onClose(true)
             })
