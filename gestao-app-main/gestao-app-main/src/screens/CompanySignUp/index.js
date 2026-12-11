@@ -1,4 +1,4 @@
-﻿import React from 'react'
+import React from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native'
 import { Formik } from 'formik'
 import * as Yup from 'yup'
@@ -12,33 +12,33 @@ import Toast from 'react-native-toast-message'
 import NormalButton from '../../components/NormalButton'
 import Theme from '../../constants/Themes'
 
-// Perfis de usu├írio dispon├¡veis no cadastro
+// Perfis de usuário disponíveis no cadastro
 const USER_PROFILE_OPTIONS = [
   { id: 'COMPANY', name: 'Empresa / Fornecedora' },
   { id: 'CUSTOMER', name: 'Consumidora' }
 ]
 
-// Constante central para o perfil consumidora ÔÇö evita "magic strings" espalhadas
+// Constante central para o perfil consumidora — evita "magic strings" espalhadas
 const PERFIL_CONSUMIDORA = 'CUSTOMER'
 
-// Schema Yup com valida├º├úo condicional de Raz├úo Social.
-// Regra: legal_name ├® obrigat├│rio SOMENTE quando user_type for COMPANY.
-// - user_type === ''       ÔåÆ perfil ainda n├úo escolhido ÔåÆ legal_name opcional
-//   (o erro de user_type required j├í bloqueia o submit neste estado)
-// - user_type === CUSTOMER ÔåÆ Consumidora ÔåÆ legal_name opcional
-// - user_type === COMPANY  ÔåÆ Empresa     ÔåÆ legal_name required
+// Schema Yup com validação condicional de Razão Social.
+// Regra: legal_name é obrigatório SOMENTE quando user_type for COMPANY.
+// - user_type === ''       → perfil ainda não escolhido → legal_name opcional
+//   (o erro de user_type required já bloqueia o submit neste estado)
+// - user_type === CUSTOMER → Consumidora → legal_name opcional
+// - user_type === COMPANY  → Empresa     → legal_name required
 const validationSchema = Yup.object().shape({
   user_type: Yup.string().required('Selecione o tipo de perfil'),
-  name: Yup.string().required('Nome ├® obrigat├│rio'),
+  name: Yup.string().required('Nome é obrigatório'),
   legal_name: Yup.string().when('user_type', {
     is: 'COMPANY',
-    then: (schema) => schema.required('Raz├úo Social ├® obrigat├│ria'),
+    then: (schema) => schema.required('Razão Social é obrigatória'),
     otherwise: (schema) => schema.optional()
   }),
-  document: Yup.string().required('CPF/CNPJ ├® obrigat├│rio'),
-  email: Yup.string().email('E-mail inv├ílido').required('E-mail ├® obrigat├│rio'),
-  cel_phone: Yup.string().required('Telefone ├® obrigat├│rio'),
-  password: Yup.string().min(6, 'Senha deve ter no m├¡nimo 6 caracteres').required('Senha ├® obrigat├│ria')
+  document: Yup.string().required('CPF/CNPJ é obrigatório'),
+  email: Yup.string().email('E-mail inválido').required('E-mail é obrigatório'),
+  cel_phone: Yup.string().required('Telefone é obrigatório'),
+  password: Yup.string().min(6, 'Senha deve ter no mínimo 6 caracteres').required('Senha é obrigatória')
 })
 
 const CompanySignUp = ({ navigation }) => {
@@ -51,7 +51,7 @@ const CompanySignUp = ({ navigation }) => {
     try {
       setIsLoading(true)
 
-      // Para Consumidora, garantimos que legal_name n├úo seja enviado nem bloqueie o cadastro
+      // Para Consumidora, garantimos que legal_name não seja enviado nem bloqueie o cadastro
       const payload = { ...data }
       if (payload.user_type === PERFIL_CONSUMIDORA) {
         delete payload.legal_name
@@ -94,7 +94,7 @@ const CompanySignUp = ({ navigation }) => {
     setCities(response.data)
   }, [])
 
-  // Quando o usu├írio troca para Consumidora, limpamos legal_name para n├úo
+  // Quando o usuário troca para Consumidora, limpamos legal_name para não
   // deixar valor/erro residual que bloquearia o submit no novo perfil.
   const handleUserTypeChange = React.useCallback((value, setFieldValue) => {
     setFieldValue('user_type', value)
@@ -154,13 +154,13 @@ const CompanySignUp = ({ navigation }) => {
                 >
 
                   {({ handleChange, handleBlur, handleSubmit, values, errors, touched, setFieldValue }) => {
-                    // Flag derivada do valor atual do formul├írio ÔÇö sem estado extra
+                    // Flag derivada do valor atual do formulário — sem estado extra
                     const isConsumidora = values.user_type === PERFIL_CONSUMIDORA
 
                     return (
                     <Block style={{ marginBotton: 10 }}>
 
-                      {/* Sele├º├úo de tipo de perfil ÔÇö deve vir primeiro para condicionar os campos abaixo */}
+                      {/* Seleção de tipo de perfil — deve vir primeiro para condicionar os campos abaixo */}
                       <Select
                         value={values.user_type}
                         label='Tipo de Perfil'
@@ -184,13 +184,13 @@ const CompanySignUp = ({ navigation }) => {
                         touched={touched.name}
                       />
 
-                      {/* Raz├úo Social: vis├¡vel e obrigat├│ria apenas quando o perfil N├âO ├® Consumidora */}
+                      {/* Razão Social: visível e obrigatória apenas quando o perfil NÃO é Consumidora */}
                       {!isConsumidora && (
                         <Input
                           value={values.legal_name}
                           onChangeText={handleChange('legal_name')}
                           onBlur={handleBlur('legal_name')}
-                          label='Raz├úo Social'
+                          label='Razão Social'
                           errors={errors.legal_name}
                           touched={touched.legal_name}
                         />
@@ -281,7 +281,7 @@ const CompanySignUp = ({ navigation }) => {
                         value={values.address?.house_number}
                         onChangeText={handleChange('address.house_number')}
                         onBlur={handleBlur('address.house_number')}
-                        label='N├║mero'
+                        label='Número'
                         errors={errors.address?.house_number}
                         touched={touched.address?.house_number}
                       />
