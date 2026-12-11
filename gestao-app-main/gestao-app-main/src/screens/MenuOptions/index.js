@@ -11,7 +11,7 @@ import { If } from '../../components/Conditional'
 import Themes from '../../constants/Themes'
 
 const MenuOptions = ({ navigation }) => {
-  const { user } = useAuth()
+  const { user, signOut } = useAuth()
 
   const handleEditPress = () => {
     navigation.navigate('MINHA-LISTA', { paramKey: user.companies[0].id })
@@ -41,7 +41,7 @@ const MenuOptions = ({ navigation }) => {
         <Plus size={32} weight="fill" color={Themes.COLORS.AZUL_PRINCIPAL} />
       </TouchableOpacity>
 
-      <If condition={user.companies?.length > 0}>
+      <If condition={user?.companies?.length > 0}>
         <TouchableOpacity
           style={Styles.btn}
           onPress={handleEditPress}
@@ -80,9 +80,10 @@ const MenuOptions = ({ navigation }) => {
 
       <TouchableOpacity
         style={Styles.btn}
+        onPress={signOut}
       >
         <Text style={[Styles.text, {color: Themes.COLORS.AMARELO_PADRAO, fontWeight: 'bold'}]}>Sair</Text>
-          
+        <Power size={32} weight="bold" color={Themes.COLORS.AMARELO_PADRAO} />
       </TouchableOpacity>
 
       {/* <Text style={Styles.nav}>Conta</Text> */}

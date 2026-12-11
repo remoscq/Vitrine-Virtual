@@ -90,21 +90,22 @@ const AuthProvider = ({ children }) => {
   )
 
   const signOut = React.useCallback(async () => {
+    setLoading(true)
     try {
-      setLoading(true)
       await api.get('/auth/logout')
-
-      await axiosCacheAdapter.clear()
-
-      await AsyncStorage.multiRemove([
-        '@Uneb:token',
-        '@Uneb:user'
-      ])
-
-      setAuthData({})
     } catch (error) {
-      console.error('Erro durante o logout:', error)
+      console.warn('Erro na API durante o logout (prosseguindo com limpeza local):', error)
     } finally {
+      try {
+        axiosCacheAdapter?.clear?.()
+        await AsyncStorage.multiRemove([
+          '@Uneb:token',
+          '@Uneb:user'
+        ])
+      } catch (storageError) {
+        console.error('Erro ao limpar dados locais no logout:', storageError)
+      }
+      setAuthData({})
       setLoading(false)
     }
   }, [])
