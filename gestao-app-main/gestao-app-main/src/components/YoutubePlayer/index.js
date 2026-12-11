@@ -1,15 +1,5 @@
 /**
  * YoutubePlayer — componente isolado para exibição de vídeo do YouTube via WebView.
- *
- * Funcionalidades:
- *  - Aceita `videoId` já extraído ou `url` bruta (extração interna via getYouTubeID)
- *  - Valida o ID antes de montar a WebView
- *  - Captura erros da WebView (onError, onHttpError) e estado interno de erro
- *    via postMessage — cobrindo o erro 153 (embed bloqueado pelo proprietário)
- *  - Exibe fallback amigável quando: ID inválido / erro de carregamento / erro 153
- *  - Fallback oferece botão "Abrir no YouTube" (quando URL válida existe) e
- *    "Tentar novamente" para erros de rede transitórios
- *  - Sem crashes nem logs excessivos em erros assíncronos
  */
 
 import React from 'react'
@@ -26,70 +16,44 @@ import PhosphorIcon from '../PhosphorIcon'
 import Themes from '../../constants/Themes'
 import { getYouTubeID } from '../../utils/general'
 
-// HTML injetado na WebView para capturar erros internos do player (incluindo
-// o erro 153 — "Video unavailable / Embedding disabled by request").
-// O player envia um postMessage com { type: 'YT_ERROR', code: <número> }.
-const YOUTUBE_EMBED_HTML = (videoId) => `
-<!DOCTYPE html>
-<html>
-<head>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; background: #000; }
-    iframe { width: 100%; height: 100%; border: none; }
-  </style>
-</head>
-<body>
-  <div id="player"></div>
-  <script>
-    // Carrega a IFrame API do YouTube
-    var tag = document.createElement('script');
-    tag.src = 'https://www.youtube.com/iframe_api';
-    document.head.appendChild(tag);
+const APP_ORIGIN = 'https://vitrinevirtual.com.br'
 
-    var player;
-    function onYouTubeIframeAPIReady() {
-      player = new YT.Player('player', {
-        videoId: '${videoId}',
-        playerVars: {
-          autoplay: 0,
-          playsinline: 1,
-          rel: 0,
-          modestbranding: 1
-        },
-        events: {
-          onError: function(event) {
-            // Encaminha o código de erro para o React Native via postMessage
-            window.ReactNativeWebView.postMessage(
-              JSON.stringify({ type: 'YT_ERROR', code: event.data })
-            );
-          }
+// Script injetado dentro da própria página /embed/ do YouTube para detectar
+// se o player renderizou a tela nativa de erro (100, 101, 150, 152, 152-4, 153)
+const ERROR_DETECTOR_JS = `
+  (function() {
+    function checkPlayerError() {
+      var errorEl = document.querySelector('.ytp-error, .ytp-error-content-wrap-reason');
+      if (errorEl) {
+        var text = (errorEl.innerText || '').trim();
+        if (window.ReactNativeWebView) {
+          window.ReactNativeWebView.postMessage(
+            JSON.stringify({ type: 'YT_EMBED_ERROR', reason: text })
+          );
         }
-      });
+        return true;
+      }
+      return false;
     }
-  </script>
-</body>
-</html>
+
+    if (!checkPlayerError()) {
+      var observer = new MutationObserver(function() {
+        if (checkPlayerError()) observer.disconnect();
+      });
+      observer.observe(document.body || document.documentElement, {
+        childList: true,
+        subtree: true
+      });
+      setTimeout(function() {
+        checkPlayerError();
+        observer.disconnect();
+      }, 8000);
+    }
+  })();
+  true;
 `
 
-// Códigos de erro do player do YouTube relevantes para o fallback
-const YT_ERROR_CODES = {
-  2: 'Parâmetro de requisição inválido.',
-  5: 'Erro no player HTML5.',
-  100: 'Vídeo não encontrado ou removido.',
-  101: 'Incorporação bloqueada pelo proprietário do vídeo.',
-  150: 'Incorporação bloqueada pelo proprietário do vídeo.', // alias de 101
-  153: 'Vídeo não disponível para incorporação (Erro 153).'  // variante reportada em campo
-}
-
-const getErrorMessage = (code) =>
-  YT_ERROR_CODES[code] ?? `Erro do player (código ${code}).`
-
-// ----- Componente principal -----
-
 const YoutubePlayer = ({ videoId, url, height = 220, style }) => {
-  // Resolve o ID: prefere `videoId` direto; extrai de `url` como fallback
   const resolvedId = React.useMemo(() => {
     if (videoId && typeof videoId === 'string' && videoId.trim().length === 11) {
       return videoId.trim()
@@ -97,23 +61,23 @@ const YoutubePlayer = ({ videoId, url, height = 220, style }) => {
     return getYouTubeID(url ?? '')
   }, [videoId, url])
 
-  // URL canônica para o botão "Abrir no YouTube"
   const youtubeUrl = resolvedId
     ? `https://www.youtube.com/watch?v=${resolvedId}`
     : null
 
+  const embedUrl = resolvedId
+    ? `https://www.youtube.com/embed/${resolvedId}?playsinline=1&rel=0&modestbranding=1&origin=${encodeURIComponent(APP_ORIGIN)}&widget_referrer=${encodeURIComponent(APP_ORIGIN)}`
+    : null
+
   const [playerError, setPlayerError] = React.useState(null)
   const [loading, setLoading] = React.useState(true)
-  // Chave usada para remontar a WebView ao tentar novamente
   const [retryKey, setRetryKey] = React.useState(0)
 
-  // Reseta o estado de erro sempre que o ID mudar
   React.useEffect(() => {
     setPlayerError(null)
     setLoading(true)
   }, [resolvedId, retryKey])
 
-  // Sem ID válido → fallback imediato, sem WebView
   if (!resolvedId) {
     return (
       <FallbackView
@@ -127,7 +91,6 @@ const YoutubePlayer = ({ videoId, url, height = 220, style }) => {
     )
   }
 
-  // Com ID válido mas erro reportado pelo player → fallback
   if (playerError) {
     return (
       <FallbackView
@@ -141,25 +104,23 @@ const YoutubePlayer = ({ videoId, url, height = 220, style }) => {
     )
   }
 
-  // Mensagens recebidas da WebView (erros internos do player YT)
   const handleMessage = (event) => {
     try {
       const data = JSON.parse(event.nativeEvent.data)
-      if (data?.type === 'YT_ERROR') {
-        setPlayerError(getErrorMessage(data.code))
+      if (data?.type === 'YT_EMBED_ERROR') {
+        setPlayerError(
+          data.reason || 'Incorporação bloqueada pelo proprietário do vídeo.'
+        )
       }
     } catch {
-      // Mensagem não-JSON de outras origens — ignora silenciosamente
+      // Ignora mensagens não-JSON
     }
   }
 
-  // Erros de carregamento da própria WebView (rede, recurso não carregado)
   const handleError = (syntheticEvent) => {
     const { nativeEvent } = syntheticEvent
-    const description = nativeEvent?.description ?? 'Falha ao carregar o vídeo.'
-    // Erros de rede durante a sessão — evita log excessivo em background
     if (__DEV__) {
-      console.warn('[YoutubePlayer] WebView onError:', description)
+      console.warn('[YoutubePlayer] WebView onError:', nativeEvent?.description)
     }
     setPlayerError('Não foi possível carregar o vídeo. Verifique sua conexão.')
   }
@@ -184,24 +145,29 @@ const YoutubePlayer = ({ videoId, url, height = 220, style }) => {
       )}
       <WebView
         key={retryKey}
-        source={{ html: YOUTUBE_EMBED_HTML(resolvedId) }}
+        source={{
+          uri: embedUrl,
+          headers: {
+            Referer: APP_ORIGIN
+          }
+        }}
         style={localStyles.webview}
         javaScriptEnabled
+        domStorageEnabled
         allowsInlineMediaPlayback
+        allowsFullscreenVideo
         mediaPlaybackRequiresUserAction={false}
-        originWhitelist={['*']}
+        userAgent="Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+        injectedJavaScript={ERROR_DETECTOR_JS}
         onMessage={handleMessage}
         onError={handleError}
         onHttpError={handleHttpError}
-        onLoad={() => setLoading(false)}
-        // Suprime o log de erro assíncrono gerado por requisições canceladas no unmount
+        onLoadEnd={() => setLoading(false)}
         onContentProcessDidTerminate={() => {}}
       />
     </View>
   )
 }
-
-// ----- Sub-componente: layout de fallback -----
 
 const FallbackView = ({ message, youtubeUrl, onRetry, height, style, showRetry }) => {
   const handleOpenExternal = () => {
@@ -269,7 +235,6 @@ const localStyles = StyleSheet.create({
     alignItems: 'center',
     zIndex: 1
   },
-  // Fallback
   fallback: {
     width: '100%',
     borderRadius: 10,
