@@ -12,6 +12,7 @@ import { Block } from 'galio-framework'
 import NormalButton from '../../../components/NormalButton'
 import Select from '../../../components/Form/Select'
 import { formatLaravelFilters } from '../../../utils/Laravel'
+import { reaisToCents } from '../../../utils/TextMask'
 import Theme from '../../../constants/Themes'
 
 const validationSchema = Yup.object().shape({
@@ -57,13 +58,16 @@ const ProductServiceForm = ({ navigation, route, onSave = () => {} }) => {
   const onSubmit = React.useCallback(async (data, actions) => {
     try {
       setIsLoading(true)
-      data.value = data.value * 100
-      if (data.id) {
-        await api.put(`/products-services/${data.id}`, data)
+      const payload = {
+        ...data,
+        value: reaisToCents(data.value)
+      }
+      if (payload.id) {
+        await api.put(`/products-services/${payload.id}`, payload)
         await actions.resetForm()
         handleBack()
       } else {
-        await api.post('/products-services', data)
+        await api.post('/products-services', payload)
         await actions.resetForm()
         onSave()
       }

@@ -76,6 +76,54 @@ export const centsToNumber = (cents) => {
   return parseFloat(cents) / 100
 }
 
+/**
+ * Converte um valor monetário (número em reais, string decimal ou string mascarada BRL como "R$ 1.500,00")
+ * para número decimal em reais, sem mutar a entrada. Retorna null para valores vazios ou inválidos.
+ */
+export const parseBRLToReais = (value) => {
+  if (value === null || value === undefined || value === '') {
+    return null
+  }
+
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : null
+  }
+
+  const trimmed = String(value).trim()
+  if (!trimmed) {
+    return null
+  }
+
+  // Formato mascarado brasileiro (ex.: "R$ 1.500,00" ou "15,50")
+  if (trimmed.includes(',')) {
+    const normalized = trimmed
+      .replace(/R\$/gi, '')
+      .replace(/\s+/g, '')
+      .replace(/\./g, '')
+      .replace(',', '.')
+    const parsed = Number(normalized)
+    return Number.isFinite(parsed) ? parsed : null
+  }
+
+  // String numérica com ponto decimal (ex.: "7.00", "120.99", "10000")
+  const cleaned = trimmed.replace(/R\$/gi, '').replace(/\s+/g, '')
+  const parsed = Number(cleaned)
+  return Number.isFinite(parsed) ? parsed : null
+}
+
+/**
+ * Converte um valor em reais (ou string BRL) para inteiro em centavos (contrato da API/MySQL),
+ * usando Math.round para evitar imprecisões de ponto flutuante (ex.: 19.99 * 100).
+ */
+export const reaisToCents = (value) => {
+  const reais = parseBRLToReais(value)
+  if (reais === null) {
+    return null
+  }
+
+  return Math.round(reais * 100)
+}
+
 export const abbreviateCents = (number) => {
   return abbreviateNumber(Number(number) / 100)
 }
