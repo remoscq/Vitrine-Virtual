@@ -164,7 +164,9 @@ const ProductServiceForm = ({ navigation, route, onSave = () => {} }) => {
               />
 
               <TextInput
-                style={[Styles.input, isFocusName && Styles.inputFocus]}
+                style={[Styles.input, Styles.descriptionInput, isFocusName && Styles.inputFocus]}
+                multiline={true}
+                numberOfLines={5}
                 onChangeText={handleChange('description')}
                 onBlur={() => {
                   handleBlur('description')

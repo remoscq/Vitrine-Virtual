@@ -29,6 +29,11 @@ const Styles = StyleSheet.create({
   inputFocus: {
     borderColor: Theme.COLORS.AMARELO_SECUDARIO
   },
+  descriptionInput: {
+    minHeight: 130,
+    paddingVertical: 10,
+    textAlignVertical: 'top'
+  },
   error: {
     fontSize: 14,
     color: 'red',
