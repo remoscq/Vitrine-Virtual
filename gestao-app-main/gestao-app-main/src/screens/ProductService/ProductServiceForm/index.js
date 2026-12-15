@@ -133,7 +133,7 @@ const ProductServiceForm = ({ navigation, route, onSave = () => {} }) => {
               <NormalButton onPress={handleAddImage} title='Adicionar Imagem' width='85%' />
 
               <If condition={values?.image}>
-                <Image style={{ width: 175, height: 300 }} source={{ uri: values?.image }} />
+                <Image style={Styles.image} source={{ uri: values?.image }} />
               </If>
 
               <TextInput

@@ -53,6 +53,14 @@ const Styles = StyleSheet.create({
   buttonText: {
     color: '#fff',
     fontSize: 18
+  },
+  image: {
+    width: '85%',
+    aspectRatio: 350 / 300,
+    resizeMode: 'contain',
+    borderRadius: 5,
+    marginVertical: 5,
+    backgroundColor: Theme.COLORS.BACKGROUND
   }
 })
 

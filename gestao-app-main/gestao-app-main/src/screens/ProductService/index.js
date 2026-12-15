@@ -200,6 +200,7 @@ const ProductService = ({ navigation, route }) => {
                   title={item?.name}
                   value={item?.value}
                   iconImage={item?.img_url}
+                  iconStyle={item?.img_url ? { resizeMode: 'contain' } : {}}
                   onPress={() => onPressItem(item)}
               />
               ))}

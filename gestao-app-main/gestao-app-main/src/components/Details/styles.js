@@ -24,7 +24,8 @@ const Style = StyleSheet.create({
     marginTop: 10,
     marginBottom: 0,
     borderWidth: 1,
-    borderColor: Theme.COLORS.AMARELO_SECUDARIO
+    borderColor: Theme.COLORS.AMARELO_SECUDARIO,
+    resizeMode: 'contain'
 
   },
   blockButons: {
