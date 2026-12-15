@@ -36,6 +36,7 @@ const normalizeText = (text) =>
 
 const SearchableSelect = ({
   label,
+  modalTitle,
   errors,
   info,
   touched,
@@ -48,7 +49,9 @@ const SearchableSelect = ({
   onValueChange,
   placeholder = 'Selecione a cidade',
   searchPlaceholder = 'Buscar cidade...',
-  emptyText = 'Nenhuma cidade encontrada',
+  emptyText,
+  searchable = true,
+  plainTrigger = false,
   disabled = false,
   contentContainerStyle = {}
 }) => {
@@ -70,12 +73,17 @@ const SearchableSelect = ({
   )
 
   const filteredOptions = React.useMemo(() => {
+    if (!searchable) {
+      return options
+    }
     const query = normalizeText(search)
     if (!query) {
       return options
     }
     return options.filter((option) => option.normalizedLabel.includes(query))
-  }, [options, search])
+  }, [options, search, searchable])
+
+  const resolvedEmptyText = emptyText || (searchable ? 'Nenhuma cidade encontrada' : 'Nenhuma opção encontrada')
 
   const selectedOption = React.useMemo(() => {
     if (value === '' || value === null || value === undefined) {
@@ -152,49 +160,80 @@ const SearchableSelect = ({
 
   return (
     <>
-      <TouchableOpacity
-        activeOpacity={0.7}
-        disabled={disabled}
-        onPress={handleOpen}
-      >
-        <SelectContainer
+      {plainTrigger ? (
+        <TouchableOpacity
+          activeOpacity={0.7}
           disabled={disabled}
-          style={{
-            width: width || Theme.CONTAINER.CONTENT_WIDTH,
-            ...contentContainerStyle
-          }}
+          onPress={handleOpen}
+          style={[
+            styles.plainTrigger,
+            {
+              width: width || '85%',
+              opacity: disabled ? 0.5 : 1,
+              ...contentContainerStyle
+            }
+          ]}
         >
-          <Label style={styles.label}>{label}</Label>
-          <Block row center style={styles.valueRow}>
-            {Icon && (
-              <Icon
-                size={24}
-                color={Theme.COLORS.GRAY}
-                style={{ marginRight: 8 }}
-              />
-            )}
+          <ValueText
+            isPlaceholder={!selectedOption}
+            numberOfLines={1}
+            style={styles.plainValueText}
+          >
+            {selectedOption ? selectedOption.label : placeholderText}
+          </ValueText>
+          <PhosporIcon
+            size={14}
+            color={Theme.COLORS.MUTED}
+            name='caret-down'
+          />
+        </TouchableOpacity>
+      ) : (
+        <>
+          <TouchableOpacity
+            activeOpacity={0.7}
+            disabled={disabled}
+            onPress={handleOpen}
+          >
+            <SelectContainer
+              disabled={disabled}
+              style={{
+                width: width || Theme.CONTAINER.CONTENT_WIDTH,
+                ...contentContainerStyle
+              }}
+            >
+              <Label style={styles.label}>{label}</Label>
+              <Block row center style={styles.valueRow}>
+                {Icon && (
+                  <Icon
+                    size={24}
+                    color={Theme.COLORS.GRAY}
+                    style={{ marginRight: 8 }}
+                  />
+                )}
 
-            <Block flex>
-              <ValueText
-                isPlaceholder={!selectedOption}
-                numberOfLines={1}
-              >
-                {selectedOption ? selectedOption.label : placeholderText}
-              </ValueText>
-            </Block>
+                <Block flex>
+                  <ValueText
+                    isPlaceholder={!selectedOption}
+                    numberOfLines={1}
+                  >
+                    {selectedOption ? selectedOption.label : placeholderText}
+                  </ValueText>
+                </Block>
 
-            <PhosporIcon
-              size={14}
-              color={Theme.COLORS.MUTED}
-              name='caret-down'
-            />
-          </Block>
-        </SelectContainer>
-      </TouchableOpacity>
+                <PhosporIcon
+                  size={14}
+                  color={Theme.COLORS.MUTED}
+                  name='caret-down'
+                />
+              </Block>
+            </SelectContainer>
+          </TouchableOpacity>
 
-      <Error size={14} color={info ? Theme.COLORS.GRAY : Theme.COLORS.ERROR}>
-        {errors && touched ? 'ⓘ ' + errors : ' '}
-      </Error>
+          <Error size={14} color={info ? Theme.COLORS.GRAY : Theme.COLORS.ERROR}>
+            {errors && touched ? 'ⓘ ' + errors : ' '}
+          </Error>
+        </>
+      )}
 
       <Modal
         visible={modalVisible}
@@ -209,7 +248,7 @@ const SearchableSelect = ({
           <ModalOverlay>
             <ModalCard>
               <ModalHeader>
-                <ModalTitle>{label || 'Selecionar'}</ModalTitle>
+                <ModalTitle>{modalTitle || label || 'Selecionar'}</ModalTitle>
                 <CloseButton
                   onPress={handleClose}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -222,33 +261,35 @@ const SearchableSelect = ({
                 </CloseButton>
               </ModalHeader>
 
-              <SearchContainer>
-                <PhosporIcon
-                  size={18}
-                  color={Theme.COLORS.MUTED}
-                  name='magnifying-glass'
-                />
-                <SearchInput
-                  value={search}
-                  onChangeText={setSearch}
-                  placeholder={searchPlaceholder}
-                  placeholderTextColor={Theme.COLORS.MUTED}
-                  autoCorrect={false}
-                  returnKeyType='search'
-                />
-                {search.length > 0 && (
-                  <TouchableOpacity
-                    onPress={() => setSearch('')}
-                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  >
-                    <PhosporIcon
-                      size={16}
-                      color={Theme.COLORS.MUTED}
-                      name='x'
-                    />
-                  </TouchableOpacity>
-                )}
-              </SearchContainer>
+              {searchable && (
+                <SearchContainer>
+                  <PhosporIcon
+                    size={18}
+                    color={Theme.COLORS.MUTED}
+                    name='magnifying-glass'
+                  />
+                  <SearchInput
+                    value={search}
+                    onChangeText={setSearch}
+                    placeholder={searchPlaceholder}
+                    placeholderTextColor={Theme.COLORS.MUTED}
+                    autoCorrect={false}
+                    returnKeyType='search'
+                  />
+                  {search.length > 0 && (
+                    <TouchableOpacity
+                      onPress={() => setSearch('')}
+                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    >
+                      <PhosporIcon
+                        size={16}
+                        color={Theme.COLORS.MUTED}
+                        name='x'
+                      />
+                    </TouchableOpacity>
+                  )}
+                </SearchContainer>
+              )}
 
               <FlatList
                 data={filteredOptions}
@@ -260,7 +301,7 @@ const SearchableSelect = ({
                 windowSize={10}
                 ListEmptyComponent={
                   <EmptyContainer>
-                    <EmptyText>{emptyText}</EmptyText>
+                    <EmptyText>{resolvedEmptyText}</EmptyText>
                   </EmptyContainer>
                 }
               />
@@ -278,11 +319,25 @@ const styles = {
   },
   valueRow: {
     alignItems: 'center'
+  },
+  plainTrigger: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    height: 48,
+    paddingHorizontal: 10,
+    marginVertical: 5
+  },
+  plainValueText: {
+    flex: 1,
+    fontSize: 16,
+    marginRight: 8
   }
 }
 
 SearchableSelect.propTypes = {
   label: PropTypes.string,
+  modalTitle: PropTypes.string,
   errors: PropTypes.string,
   info: PropTypes.bool,
   touched: PropTypes.bool,
@@ -296,6 +351,8 @@ SearchableSelect.propTypes = {
   placeholder: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
   searchPlaceholder: PropTypes.string,
   emptyText: PropTypes.string,
+  searchable: PropTypes.bool,
+  plainTrigger: PropTypes.bool,
   disabled: PropTypes.bool,
   contentContainerStyle: PropTypes.object
 }

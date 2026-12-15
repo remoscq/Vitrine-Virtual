@@ -10,7 +10,7 @@ import { formatLaravelFilters, getResponseError } from '../../utils/Laravel'
 import NormalButton from '../../components/NormalButton'
 import Input from '../../components/Form/Input'
 import Header from '../../components/Header'
-import Select from '../../components/Form/Select'
+import SearchableSelect from '../../components/Form/SearchableSelect'
 import LoadingOverlay from '../../components/LoadingOverlay'
 
 const EditAddress = () => {
@@ -135,7 +135,7 @@ const EditAddress = () => {
         >
           {(form) => (
             <>
-              <Select
+              <SearchableSelect
                 value={form.values?.state_id}
                 label='Estado'
                 errors={form.errors?.state_id}
@@ -143,12 +143,12 @@ const EditAddress = () => {
                 onValueChange={(item) => handleStateSelect(item)}
                 items={states}
                 mapOptionLabel='name'
-                mapOptionValue="id"
-                itemKey={form.values?.state_id}
-                mode='dropdown'
+                mapOptionValue='id'
+                placeholder='Selecione o estado'
+                searchable={false}
               />
 
-              <Select
+              <SearchableSelect
                 value={form.values?.city_id}
                 label='Cidade'
                 errors={form.errors.city_id}
@@ -156,8 +156,8 @@ const EditAddress = () => {
                 onValueChange={(item) => form.setFieldValue('city_id', item)}
                 items={cities}
                 mapOptionLabel='name'
-                mapOptionValue="id"
-                itemKey={form.values?.city_id}
+                mapOptionValue='id'
+                placeholder='Selecione a cidade'
               />
 
               <Input

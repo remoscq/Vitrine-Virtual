@@ -4,7 +4,6 @@ import { Formik } from 'formik'
 import { Block } from 'galio-framework'
 import Input from '../../components/Form/Input'
 import { api } from '../../services/api'
-import Select from '../../components/Form/Select'
 import SearchableSelect from '../../components/Form/SearchableSelect'
 import { formatLaravelFilters, getResponseError } from '../../utils/Laravel'
 import Header from '../../components/Header'
@@ -163,7 +162,7 @@ const CompanySignUp = ({ navigation }) => {
                         touched={touched.password}
                       />
 
-                      <Select
+                      <SearchableSelect
                         value={values?.address?.state_id}
                         label='Estado'
                         errors={errors?.address?.state_id}
@@ -171,9 +170,9 @@ const CompanySignUp = ({ navigation }) => {
                         onValueChange={(item) => handleStateSelect(item)}
                         items={states}
                         mapOptionLabel='name'
-                        mapOptionValue="id"
-                        itemKey={values?.address?.state_id}
-                        mode='dropdown'
+                        mapOptionValue='id'
+                        placeholder='Selecione o estado'
+                        searchable={false}
                       />
 
                       <SearchableSelect

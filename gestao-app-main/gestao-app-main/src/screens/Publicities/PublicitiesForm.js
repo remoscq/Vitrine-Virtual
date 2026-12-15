@@ -6,7 +6,7 @@ import { Formik } from 'formik'
 import * as Yup from 'yup'
 import { api } from '../../services/api'
 import Button from '../../components/Form/Button'
-import RNPickerSelect from 'react-native-picker-select'
+import SearchableSelect from '../../components/Form/SearchableSelect'
 import { TYPES_OPTIONS } from './types'
 import { openPicker } from 'react-native-image-crop-picker'
 import Themes from '../../constants/Themes'
@@ -103,15 +103,16 @@ const PublicitiesForm = ({ onSave = () => {}, onCancel = () => {} }) => {
                 Nova Propaganda
               </Text>
 
-              <RNPickerSelect
-                style={Styles.input}
+              <SearchableSelect
+                label='Tipo'
+                placeholder='Selecione um tipo'
                 onValueChange={(value) => {
                   setSelectedType(value)
                   form.setFieldValue('type', value)
                 }}
-                placeholder={{ label: 'Selecione um tipo', value: null }}
                 items={TYPES_OPTIONS}
                 value={selectedType}
+                searchable={false}
               />
 
               {

@@ -4,13 +4,11 @@ import React, { useState } from 'react'
 import { TextInput, Text, Image, ScrollView } from 'react-native'
 import Styles from './styles'
 import { api } from '../../../services/api'
-import RNPickerSelect from 'react-native-picker-select'
 import { TextInputMask } from 'react-native-masked-text'
 import { openPicker } from 'react-native-image-crop-picker'
 import { If } from '../../../components/Conditional'
 import { Block } from 'galio-framework'
 import NormalButton from '../../../components/NormalButton'
-import Select from '../../../components/Form/Select'
 import SearchableSelect from '../../../components/Form/SearchableSelect'
 import { formatLaravelFilters } from '../../../utils/Laravel'
 import Theme from '../../../constants/Themes'
@@ -205,25 +203,26 @@ const ProductServiceForm = ({ navigation, route, onSave = () => {} }) => {
                 1- Fala estilizar o RNPickerSelect e o Button, ver com Micael o Button ja é
                 um componente;
                 */}
-              <RNPickerSelect
-                style={Styles.input}
+              <SearchableSelect
+                modalTitle='Categoria'
+                placeholder='Selecione uma categoria'
                 onValueChange={(value) => {
                   setSelectCategoria(value)
                   setFieldValue('category_id', value)
                 }}
-
-                placeholder={{ label: 'Selecione uma categoria', value: null }}
-                items={categories.map(({ name, id }) => ({
-                  label: name,
-                  value: id
-                }))}
+                items={categories}
+                mapOptionLabel='name'
+                mapOptionValue='id'
                 value={selectCategoria}
+                width='85%'
+                searchable={false}
+                plainTrigger
               />
               {/*
                 ver como colocar estilo no Select
                 */}
 
-              <Select
+              <SearchableSelect
                 value={values?.state_id}
                 label='Estado'
                 errors={errors?.state_id}
@@ -231,9 +230,9 @@ const ProductServiceForm = ({ navigation, route, onSave = () => {} }) => {
                 onValueChange={(item) => handleStateSelect(item)}
                 items={states}
                 mapOptionLabel='name'
-                mapOptionValue="id"
-                itemKey={values?.state_id}
-                mode='dropdown'
+                mapOptionValue='id'
+                placeholder='Selecione o estado'
+                searchable={false}
               />
 
               <SearchableSelect

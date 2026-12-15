@@ -1,13 +1,13 @@
 import { Formik } from 'formik'
 import React, { useState } from 'react'
 import { Modal, TouchableOpacity, Text, TextInput } from 'react-native'
-import RNPickerSelect from 'react-native-picker-select'
 import { api } from '../../services/api'
 import { Block } from 'galio-framework'
 import { formatLaravelFilters } from '../../utils/Laravel'
 import StylesModal from './styles'
 import { MagnifyingGlass, XCircle } from 'phosphor-react-native'
 import Theme from '../../constants/Themes'
+import SearchableSelect from '../Form/SearchableSelect'
 
 const FilterModal = ({ visible, onClose, onApplyFilter, onClear, inicialValues = {} }) => {
   const [selectCategoria, setSelectCategoria] = useState('')
@@ -70,6 +70,7 @@ const FilterModal = ({ visible, onClose, onApplyFilter, onClear, inicialValues =
   const handleStateSelect = React.useCallback(async (id) => {
     formiRef?.current?.setFieldValue('state_id', id)
     setCities([])
+    setSelectCity('')
     formiRef?.current?.setFieldValue('city_id', '')
     const { data: response } = await api.get('/cities', { params: { paginate: false, ...formatLaravelFilters({ state_id: id }) } })
     setCities(filterForPicker(response.data))
@@ -122,7 +123,8 @@ const FilterModal = ({ visible, onClose, onApplyFilter, onClear, inicialValues =
                       />
                     </Block>
 
-                    <RNPickerSelect
+                    <SearchableSelect
+                      label='Categoria'
                       placeholder={placeholder}
                       items={categories}
                       onValueChange={(value) => {
@@ -131,6 +133,8 @@ const FilterModal = ({ visible, onClose, onApplyFilter, onClear, inicialValues =
                         handleChange('category_id', value)
                       }}
                       value={selectCategoria}
+                      width='100%'
+                      searchable={false}
                     />
                   </Block>
 
@@ -144,7 +148,8 @@ const FilterModal = ({ visible, onClose, onApplyFilter, onClear, inicialValues =
                       />
                     </Block>
 
-                    <RNPickerSelect
+                    <SearchableSelect
+                      label='Estado'
                       placeholder={placeholder}
                       items={states}
                       onValueChange={(value) => {
@@ -153,6 +158,8 @@ const FilterModal = ({ visible, onClose, onApplyFilter, onClear, inicialValues =
                         handleStateSelect(value)
                       }}
                       value={selectState}
+                      width='100%'
+                      searchable={false}
                     />
                   </Block>
 
@@ -166,14 +173,16 @@ const FilterModal = ({ visible, onClose, onApplyFilter, onClear, inicialValues =
                       />
                     </Block>
 
-                    <RNPickerSelect
-                      placeholder={placeholder}
+                    <SearchableSelect
+                      label='Cidade'
+                      placeholder='Selecione a cidade'
                       items={cities}
                       onValueChange={(value) => {
                         setSelectCity(value)
                         setFieldValue('city_id', value)
                       }}
                       value={selectCity}
+                      width='100%'
                     />
                   </Block>
 
