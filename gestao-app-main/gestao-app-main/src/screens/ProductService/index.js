@@ -25,8 +25,11 @@ const ProductService = ({ navigation, route }) => {
   const [selectItem, setSelectItem] = React.useState({})
   const [search, setSearch] = React.useState('')
   const [filtros, setFiltros] = React.useState({})
+  const requestIdRef = React.useRef(0)
 
   const getProducts = React.useCallback(async (params) => {
+    const requestId = ++requestIdRef.current
+
     try {
       const { pagination, ...rest } = params
       const filters = { ...formatLaravelFilters(rest), ...pagination }
@@ -34,9 +37,15 @@ const ProductService = ({ navigation, route }) => {
       setLoading(true)
       const url = route.params?.paramKey ? `/products-services?where[]=company_id,${route.params.paramKey}&order=id,desc` : '/products-services?order=id,desc'
 
-      const { data: response } = await api.get(url, { params: filters })
+      const { data: response } = await api.get(url, {
+        params: filters,
+        cache: false,
+        threshold: -1
+      })
 
-      setList((products) => pagination?.page == 1 ? [...response.data] : [...products, ...response.data])
+      if (requestId !== requestIdRef.current) return
+
+      setList((products) => pagination?.page === 1 ? [...response.data] : [...products, ...response.data])
       setPagination(
         {
           page: response.meta.current_page,
@@ -45,21 +54,29 @@ const ProductService = ({ navigation, route }) => {
     } catch (e) {
       console.error(e)
     } finally {
-      setLoading(false)
+      if (requestId === requestIdRef.current) {
+        setLoading(false)
+      }
     }
   }, [route])
 
   const loadingMore = React.useCallback(async () => {
     if (!loading) {
       if (searchPressed) {
-        nextPage(pagination, getProducts, { name: search })
+        nextPage(pagination, getProducts, {
+          ...filtros,
+          ...(search ? { name: search } : {})
+        })
       } else {
         nextPage(pagination, getProducts)
       }
     }
-  }, [getProducts, loading, pagination, search, searchPressed])
+  }, [filtros, getProducts, loading, pagination, search, searchPressed])
 
   const loadData = React.useCallback(() => {
+    setSearch('')
+    setSearchPressed(false)
+    setFiltros({})
     setList([])
     getProducts({ pagination: { page: 1 } })
 
@@ -70,10 +87,11 @@ const ProductService = ({ navigation, route }) => {
 
   useFocusEffect(loadData)
 
-  React.useEffect(loadData, [loadData])
-
   const onPressItem = async (item) => {
-    const { data: product } = await api.get(`/products-services/${item.id}`)
+    const { data: product } = await api.get(`/products-services/${item.id}`, {
+      cache: false,
+      threshold: -1
+    })
     setSelectItem(product)
     setModalVisible(true)
   }
@@ -100,6 +118,7 @@ const ProductService = ({ navigation, route }) => {
     setFilterModalOpen(false)
     setSearchPressed(false)
     setSearch('')
+    setFiltros({})
     getProducts({ pagination: { page: 1 } })
   }, [getProducts])
 
