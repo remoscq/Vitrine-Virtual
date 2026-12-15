@@ -5,6 +5,7 @@ import { Block } from 'galio-framework'
 import Input from '../../components/Form/Input'
 import { api } from '../../services/api'
 import Select from '../../components/Form/Select'
+import SearchableSelect from '../../components/Form/SearchableSelect'
 import { formatLaravelFilters, getResponseError } from '../../utils/Laravel'
 import Header from '../../components/Header'
 import Toast from 'react-native-toast-message'
@@ -175,7 +176,7 @@ const CompanySignUp = ({ navigation }) => {
                         mode='dropdown'
                       />
 
-                      <Select
+                      <SearchableSelect
                         value={values?.address?.city_id}
                         label='Cidade'
                         errors={errors.address?.city_id}
@@ -183,8 +184,8 @@ const CompanySignUp = ({ navigation }) => {
                         onValueChange={(item) => setFieldValue('address.city_id', item)}
                         items={cities}
                         mapOptionLabel='name'
-                        mapOptionValue="id"
-                        itemKey={values?.address?.city_id}
+                        mapOptionValue='id'
+                        placeholder='Selecione a cidade'
                       />
 
                       <Input

@@ -11,6 +11,7 @@ import { If } from '../../../components/Conditional'
 import { Block } from 'galio-framework'
 import NormalButton from '../../../components/NormalButton'
 import Select from '../../../components/Form/Select'
+import SearchableSelect from '../../../components/Form/SearchableSelect'
 import { formatLaravelFilters } from '../../../utils/Laravel'
 import Theme from '../../../constants/Themes'
 
@@ -235,7 +236,7 @@ const ProductServiceForm = ({ navigation, route, onSave = () => {} }) => {
                 mode='dropdown'
               />
 
-              <Select
+              <SearchableSelect
                 value={values?.city_id}
                 label='Cidade'
                 errors={errors?.city_id}
@@ -243,7 +244,8 @@ const ProductServiceForm = ({ navigation, route, onSave = () => {} }) => {
                 onValueChange={(item) => setFieldValue('city_id', item)}
                 items={cities}
                 mapOptionLabel='name'
-                mapOptionValue="id"
+                mapOptionValue='id'
+                placeholder='Selecione a cidade'
               />
 
               <NormalButton onPress={handleSubmit} loading={isLoading} title='Salvar' width='85%'/>
